@@ -154,6 +154,41 @@ a{color:inherit}
 .chave.on::after{transform:translateX(18px);background:var(--lime)}
 .dados-pessoa{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.5px;color:var(--ink-2)}
 .dados-pessoa b{display:block;color:var(--ink);font-family:var(--mono);font-weight:500;font-size:13.5px}
+/* abas */
+.delta{display:block;font-style:normal;font-size:12px;font-weight:600;margin-top:6px;color:var(--ink-2)}
+.delta.up{color:#3B7A0A}.delta.down{color:#B42318}
+.kpi.destaque .delta{color:#BDBDBD}.kpi.destaque .delta.up{color:var(--lime)}.kpi.destaque .delta.down{color:#FCA5A5}
+.mini .delta{margin-top:4px}
+.atalhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.atalho{display:flex;flex-direction:column;gap:4px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px 24px;text-decoration:none;min-width:0;transition:transform .15s,box-shadow .15s}
+.atalho:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(0,0,0,.03),0 14px 30px -14px rgba(0,0,0,.18)}
+.atalho span{font-size:12.5px;color:var(--ink-2)}
+.atalho b{font-size:22px;font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atalho small{font-size:12.5px;color:var(--ink-3)}
+.atalho i{font-style:normal;font-size:13px;font-weight:600;margin-top:8px}
+.top5{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.top5 li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.top5 li span{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+.top5 li b{font-weight:600;font-size:14px}
+.top5 li em{font-style:normal;font-size:12.5px;color:var(--ink-2);text-align:right}
+.funil{list-style:none;margin-top:12px}
+.funil li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em 3em;align-items:center;gap:10px;padding:8px 0}
+.funil li > span:first-child{font-size:13px}
+.funil .t{height:24px;background:var(--soft);border-radius:6px;overflow:hidden}
+.funil .t i{display:block;height:100%;background:#4C8212;border-radius:6px}
+.funil b{font-family:var(--mono);font-weight:500;font-size:13px;text-align:right}
+.funil s{font-family:var(--mono);text-decoration:none;font-size:11.5px;color:var(--ink-3);text-align:right}
+.medidor{display:inline-block;width:56px;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:8px}
+.medidor i{display:block;height:100%;background:#4C8212}
+.tabela td.txt{font-family:inherit;font-weight:500}
+.tabela td .selo{margin-left:6px}
+details summary{list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ▾";color:var(--ink-3)}
+details[open] summary{margin-bottom:12px}
+details[open] summary::after{content:" ▴"}
+@media(max-width:960px){.atalhos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.atalhos{grid-template-columns:minmax(0,1fr)}.funil li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.6em 2.6em}}
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;padding:16px}
 .login form{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:28px;width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
@@ -228,7 +263,8 @@ const gravar = (k, v) => { try { localStorage.setItem("anotou." + k, v); } catch
 const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#B5F23D"/><path fill="#0E0E0E" d="M11.1 17.085C10.44 17.085 9.858 16.971 9.354 16.743C8.862 16.503 8.478 16.179 8.202 15.771C7.926 15.351 7.788 14.859 7.788 14.295C7.788 13.767 7.902 13.293 8.13 12.873C8.37 12.453 8.736 12.099 9.228 11.811C9.72 11.523 10.338 11.319 11.082 11.199L14.466 10.641V12.243L11.478 12.765C10.938 12.861 10.542 13.035 10.29 13.287C10.038 13.527 9.912 13.839 9.912 14.223C9.912 14.595 10.05 14.901 10.326 15.141C10.614 15.369 10.98 15.483 11.424 15.483C11.976 15.483 12.456 15.363 12.864 15.123C13.284 14.883 13.608 14.565 13.836 14.169C14.064 13.761 14.178 13.311 14.178 12.819V10.317C14.178 9.837 13.998 9.447 13.638 9.147C13.29 8.835 12.822 8.679 12.234 8.679C11.694 8.679 11.22 8.823 10.812 9.111C10.416 9.387 10.122 9.747 9.93 10.191L8.238 9.345C8.418 8.865 8.712 8.445 9.12 8.085C9.528 7.713 10.002 7.425 10.542 7.221C11.094 7.017 11.676 6.915 12.288 6.915C13.056 6.915 13.734 7.059 14.322 7.347C14.922 7.635 15.384 8.037 15.708 8.553C16.044 9.057 16.212 9.645 16.212 10.317V16.869H14.268V15.105L14.682 15.159C14.454 15.555 14.16 15.897 13.8 16.185C13.452 16.473 13.05 16.695 12.594 16.851C12.15 17.007 11.652 17.085 11.1 17.085Z"/></svg>`;
 
 const st = { user: null, nome: "", dias: Number(ler("analytics.dias")) || 30, dados: null, ordem: "acessos",
-  cad: null, cadErro: "", cadBusca: "", cadFiltro: ler("analytics.cadFiltro") || "todos", cadOrdem: "ultimo_acesso" };
+  cad: null, cadErro: "", cadBusca: "", cadFiltro: ler("analytics.cadFiltro") || "todos", cadOrdem: "ultimo_acesso",
+  ant: null, usoMet: "pessoas", calorMet: "acessos", cidOrdem: "pessoas", telaOrdem: "acessos", diaOrdem: "dia", semOrdem: "k" };
 
 /* ===================== ENTRADA (só dev) ===================== */
 function telaLogin(msg = ""){
@@ -270,8 +306,9 @@ async function iniciar(user){
 async function carregar(){
   if (!st.dados) raiz.innerHTML = `<div class="empty" style="padding-top:40vh">Carregando os números…</div>`;
   try {
-    const [dados, cad] = await Promise.all([sb.rpc("painel_uso", { dias: st.dias }), sb.rpc("cadastros_dev")]);
+    const [dados, cad, ant] = await Promise.all([sb.rpc("painel_uso", { dias: st.dias }), sb.rpc("cadastros_dev"), sb.rpc("painel_uso", { dias: st.dias * 2 })]);
     st.dados = ok(dados);
+    st.ant = ant.error ? null : ant.data;
     st.cad = cad.error ? null : cad.data; st.cadErro = cad.error ? cad.error.message : "";
   }
   catch (e) { raiz.innerHTML = `<div class="empty" style="padding-top:40vh">${esc(e.message || e)}</div>`; return; }
@@ -280,7 +317,7 @@ async function carregar(){
 async function recarregarCadastros(){
   const r = await sb.rpc("cadastros_dev");
   st.cad = r.error ? st.cad : r.data; st.cadErro = r.error ? r.error.message : "";
-  const el = document.getElementById("cadastros"); if (el) el.innerHTML = cardCadastros();
+  const el = document.getElementById("cardCad"); if (el) el.innerHTML = cardCadastros();
 }
 
 /* ===================== CADASTROS (contas e funções) ===================== */
@@ -410,15 +447,15 @@ function barrasH(itens){
     <li tabindex="0" data-dica="${esc(i.dica)}"><span class="r">${esc(i.rotulo)}</span><span class="t"><i style="width:${Math.max(i.valor ? 2 : 0, 100 * i.valor / max)}%"></i></span><b>${num(i.valor)}</b><s>${pct(i.valor, total)}</s></li>`).join("")}</ul>`;
 }
 
-function calorHorario(celulas){
+function calorHorario(celulas, met = "acessos"){
   const m = new Map(celulas.map(c => [c.d * 24 + c.h, c]));
-  const max = Math.max(1, ...celulas.map(c => c.acessos));
+  const max = Math.max(1, ...celulas.map(c => c[met]));
   const cor = n => n ? RAMPA[Math.min(RAMPA.length - 1, Math.ceil(n / max * RAMPA.length) - 1)] : "#F1F2EE";
   return `
     <div class="calor" role="img" aria-label="Acessos por dia da semana e hora">
       ${DIAS_CURTOS.map((nome, d) => `<span class="dl">${nome}</span>${Array.from({ length: 24 }, (_, h) => {
         const c = m.get(d * 24 + h) || { acessos: 0, pessoas: 0 };
-        return `<i tabindex="0" style="background:${cor(c.acessos)}" data-dica="${nome} ${h}h · ${plural(c.acessos, "acesso", "acessos")} · ${plural(c.pessoas, "pessoa", "pessoas")}"></i>`;
+        return `<i tabindex="0" style="background:${cor(c[met])}" data-dica="${nome} ${h}h · ${plural(c.acessos, "acesso", "acessos")} · ${plural(c.pessoas, "pessoa", "pessoas")}"></i>`;
       }).join("")}`).join("")}
       <span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hl">${h % 3 ? "" : h + "h"}</span>`).join("")}
     </div>
@@ -445,15 +482,268 @@ function tabelaPeladas(lista){
   </table></div>`;
 }
 
-/* ===================== PÁGINA ===================== */
-const SECOES = [["visao", "Visão geral"], ["uso", "Uso por dia"], ["horarios", "Horários"], ["onde", "Onde usam"], ["telas", "Telas e aparelhos"], ["engajamento", "Engajamento"], ["peladas", "Peladas"], ["cadastros", "Cadastros"]];
+/* ===================== PÁGINA (uma aba por assunto) ===================== */
+const ABAS = [
+  ["visao", "Visão geral", "O resumo do período e o que olhar em cada aba"],
+  ["uso", "Uso", "Quantas pessoas abrem o app, dia a dia e semana a semana"],
+  ["horarios", "Horários", "Em que dia e hora o pessoal usa"],
+  ["onde", "Onde usam", "Cidades e estados de quem usa"],
+  ["telas", "Telas e aparelhos", "O que mais abrem e por onde entram"],
+  ["peladas", "Peladas", "Como cada pelada está usando o app"],
+  ["cadastros", "Cadastros", "Contas, funções e quem está sumido"]
+];
+const abaAtual = () => { const h = location.hash.slice(1); return ABAS.some(a => a[0] === h) ? h : "visao"; };
 
-function desenhar(){
-  const p = st.dados, t = p.totais, a = p.ativos, semDados = !t.acessos;
-  const diario = p.diario || [];
+/* ---------- comparação com o período anterior ---------- */
+// painel_uso(2N) menos painel_uso(N): o que sobra é o período anterior, do mesmo tamanho
+function anterior(){
+  const a = st.dados, b = st.ant;
+  if (!b) return null;
+  const desde = a.desde, dias = (b.diario || []).filter(x => x.dia < desde);
+  const soma = (l, k) => l.reduce((s, x) => s + (x[k] || 0), 0);
+  const tot = k => Math.max(0, (b.totais[k] || 0) - (a.totais[k] || 0));
+  return { diario: dias, acessos: soma(dias, "acessos"), novas: soma(dias, "novas"), pessoasDia: dias.length ? soma(dias, "pessoas") / dias.length : 0,
+    partidas: tot("partidas"), gols: tot("gols"), confirmacoes: tot("confirmacoes"), votos: tot("votos") };
+}
+function delta(atual, antes, escuro){
+  if (antes == null) return "";
+  if (!antes && !atual) return `<em class="delta">igual ao período anterior</em>`;
+  if (!antes) return `<em class="delta up${escuro ? " esc" : ""}">novo no período</em>`;
+  const v = Math.round(100 * (atual - antes) / antes);
+  if (!v) return `<em class="delta">igual ao período anterior</em>`;
+  return `<em class="delta ${v > 0 ? "up" : "down"}${escuro ? " esc" : ""}">${v > 0 ? "↑" : "↓"} ${Math.abs(v)}% vs anterior</em>`;
+}
+const kpi = (rot, val, nota, extra = "", destaque = false) =>
+  `<div class="kpi${destaque ? " destaque" : ""}"><span>${rot}</span><b>${val}</b><small>${nota}</small>${extra}</div>`;
+const cab = (eyebrow, titulo, nota = "") => `<div class="eyebrow">${eyebrow}</div><div class="h2">${titulo}</div>${nota ? `<p class="note">${nota}</p>` : ""}`;
+const seg = (attr, atual, opcoes) => `<div class="chips" role="group">${opcoes.map(([v, r]) => `<button ${attr}="${v}" class="${atual === v ? "on" : ""}">${r}</button>`).join("")}</div>`;
+// barras verticais genéricas (horas do dia, semanas)
+function barrasV(itens, eixo){
+  if (!itens.length || !itens.some(i => i.valor)) return `<div class="empty">Ainda sem dados no período.</div>`;
+  const max = Math.max(1, ...itens.map(i => i.valor));
+  return `<div class="eixo-y"><span>${num(max)}</span></div>
+    <div class="barras">${itens.map(i => `<div class="barra" tabindex="0" data-dica="${esc(i.dica)}"><i style="height:${i.valor ? Math.max(3, 100 * i.valor / max) : 0}%"></i></div>`).join("")}</div>
+    <div class="eixo-x">${eixo.map(t => `<span>${t}</span>`).join("")}</div>`;
+}
+// tabela ordenável genérica
+function tabela(colunas, linhas, ordem, attr){
+  if (!linhas.length) return `<div class="empty">Ainda sem dados no período.</div>`;
+  const col = colunas.find(c => c[0] === ordem) || colunas[0];
+  // texto: A→Z · datas (texto AAAA-MM-DD): mais recente primeiro · números: maior primeiro
+  const ord = [...linhas].sort((a, b) => { const va = a[col[0]], vb = b[col[0]];
+    if (col[3] === "txt") return String(va ?? "").localeCompare(String(vb ?? ""), "pt-BR");
+    if (typeof va === "string" || typeof vb === "string") return String(vb ?? "").localeCompare(String(va ?? ""));
+    return (vb ?? -1) - (va ?? -1); });
+  return `<div class="tabela-rolar"><table class="tabela">
+    <thead><tr>${colunas.map(([c, r, , tipo]) => `<th ${attr}="${c}" class="${tipo === "txt" ? "esq" : ""} ${c === col[0] ? "on" : ""}">${r}</th>`).join("")}</tr></thead>
+    <tbody>${ord.map(l => `<tr>${colunas.map(([c, , fmt, tipo]) => `<td class="${tipo === "txt" ? "esq txt" : ""}">${fmt ? fmt(l[c], l) : esc(l[c])}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
+/* ---------- abas ---------- */
+function abaVisao(){
+  const p = st.dados, t = p.totais, a = p.ativos, ant = anterior(), diario = p.diario || [];
   const pessoasDia = diario.length ? diario.reduce((s, x) => s + x.pessoas, 0) / diario.length : 0;
   const pico = picos(p.calor || []);
-  const melhorDia = diario.reduce((m, x) => x.pessoas > (m ? m.pessoas : -1) ? x : m, null);
+  const cid = (p.cidades || [])[0], totPessoasCid = (p.cidades || []).reduce((s, c) => s + c.pessoas, 0);
+  const tela = (p.telas || [])[0];
+  const pel = [...(p.peladas || [])].sort((x, y) => (y.jogadores ? y.ativos7 / y.jogadores : 0) - (x.jogadores ? x.ativos7 / x.jogadores : 0))[0];
+  const cad = st.cad || [], nunca = cad.filter(u => !u.ultimo_acesso).length, sumidos = cad.filter(u => u.ultimo_acesso && diasDesde(u.ultimo_acesso) >= 14).length;
+  const atalho = (aba, rot, val, nota) => `<a class="atalho" href="#${aba}"><span>${rot}</span><b>${val}</b><small>${nota}</small><i>Ver ${ABAS.find(x => x[0] === aba)[1].toLowerCase()} →</i></a>`;
+  return `
+    ${!t.acessos ? `<p class="hint" style="margin:0 0 16px">O registro de acessos começou há pouco: uso, horários, cidades e aparelhos aparecem conforme as pessoas abrem o app.</p>` : ""}
+    <div class="kpis">
+      ${kpi("Ativos em 7 dias", num(a.d7), `${num(a.hoje)} hoje · ${num(a.d30)} em 30 dias`, "", true)}
+      ${kpi("Retenção semanal", pct(a.voltaram, a.semana_passada), `${num(a.voltaram)} de ${num(a.semana_passada)} da semana passada voltaram`)}
+      ${kpi("Pessoas por dia", dec(pessoasDia), "Média no período", delta(pessoasDia, ant && ant.pessoasDia))}
+      ${kpi("Instalaram o app", pct(p.instalado, t.pessoas), `${num(p.instalado)} de ${num(t.pessoas)} que usaram`)}
+      ${kpi("Contas novas", num(t.novas_contas), `${num(t.contas)} no total · ${num(t.perfis_pendentes)} esperando cadastro`, delta(t.novas_contas, ant && ant.novas))}
+      ${kpi("Acessos", num(t.acessos), `${t.pessoas ? dec(t.acessos / t.pessoas) : "–"} por pessoa`, delta(t.acessos, ant && ant.acessos))}
+      ${kpi("Partidas", num(t.partidas), `${num(t.gols)} gols · ${t.partidas ? dec(t.gols / t.partidas) : "–"} por partida`, delta(t.partidas, ant && ant.partidas))}
+      ${kpi("Peladas ativas", num(t.peladas_ativas), `+${num(t.peladas_novas)} no período`)}
+    </div>
+    <div class="eyebrow" style="margin:32px 0 12px">Onde aprofundar</div>
+    <div class="atalhos">
+      ${atalho("uso", "Uso", `${dec(pessoasDia)} pessoas/dia`, ant ? delta(pessoasDia, ant.pessoasDia).replace(/<\/?em[^>]*>/g, "") : "Média do período")}
+      ${atalho("horarios", "Horário de pico", `${pico.dia} · ${pico.hora}`, "Dia e hora com mais acessos")}
+      ${atalho("onde", "Cidade principal", cid ? esc(cid.cidade) : "–", cid ? `${pct(cid.pessoas, totPessoasCid)} de quem usa` : "Sem localização ainda")}
+      ${atalho("telas", "Tela mais aberta", tela ? esc(NOME_TELA[tela.tela] || tela.tela) : "–", tela ? plural(tela.acessos, "acesso", "acessos") : "Sem acessos ainda")}
+      ${atalho("peladas", "Pelada mais engajada", pel ? esc(pel.nome) : "–", pel ? `${pct(pel.ativos7, pel.jogadores)} ativos em 7 dias` : "Nenhuma pelada")}
+      ${atalho("cadastros", "Precisam de atenção", plural(nunca + sumidos, "conta", "contas"), `${num(nunca)} nunca abriram · ${num(sumidos)} sumidos há 14+ dias`)}
+    </div>`;
+}
+
+const MET_USO = [["pessoas", "Pessoas"], ["acessos", "Acessos"], ["novas", "Contas novas"]];
+function abaUso(){
+  const p = st.dados, t = p.totais, ant = anterior(), diario = p.diario || [], m = st.usoMet;
+  const rot = { pessoas: ["pessoa", "pessoas"], acessos: ["acesso", "acessos"], novas: ["conta nova", "contas novas"] }[m];
+  const soma = diario.reduce((s, x) => s + x[m], 0), media = diario.length ? soma / diario.length : 0;
+  const somaAnt = ant ? ant.diario.reduce((s, x) => s + x[m], 0) : null, mediaAnt = ant && ant.diario.length ? somaAnt / ant.diario.length : null;
+  const melhor = diario.reduce((b, x) => x[m] > (b ? b[m] : -1) ? x : b, null);
+  const zerados = diario.filter(x => !x[m]).length;
+  // por dia da semana: média de cada dia
+  const porDs = DIAS_CURTOS.map((nome, d) => { const l = diario.filter(x => new Date(x.dia + "T12:00").getDay() === d); return { nome, media: l.length ? l.reduce((s, x) => s + x[m], 0) / l.length : 0, n: l.length }; });
+  // por semana (segunda a domingo)
+  const semanas = [];
+  diario.forEach(x => { const dt = new Date(x.dia + "T12:00"), seg = new Date(dt); seg.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    const k = seg.toISOString().slice(0, 10); let s = semanas.find(w => w.k === k); if (!s) semanas.push(s = { k, pessoas: 0, acessos: 0, novas: 0, dias: 0 });
+    s.pessoas += x.pessoas; s.acessos += x.acessos; s.novas += x.novas; s.dias++; });
+  const eng = [["Confirmações de presença", t.confirmacoes, ant && ant.confirmacoes], ["Votos dados", t.votos, ant && ant.votos], ["Partidas registradas", t.partidas, ant && ant.partidas], ["Gols registrados", t.gols, ant && ant.gols]];
+  return `
+    <div class="ferramentas" style="margin:0 0 16px">${seg("data-uso-met", m, MET_USO)}</div>
+    <div class="kpis">
+      ${kpi(`Total de ${rot[1]}`, num(soma), m === "pessoas" ? "Soma de pessoas por dia" : "No período", delta(soma, somaAnt), true)}
+      ${kpi("Média por dia", dec(media), mediaAnt != null ? `Antes: ${dec(mediaAnt)} por dia` : "No período", delta(media, mediaAnt))}
+      ${kpi("Melhor dia", melhor && melhor[m] ? num(melhor[m]) : "–", melhor && melhor[m] ? `${diaSemana(melhor.dia)} ${dataCurta(melhor.dia)}` : "Sem registros")}
+      ${kpi("Dias sem nenhum", num(zerados), `de ${num(diario.length)} dias do período`)}
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <section class="card c12">${cab("Dia a dia", `${MET_USO.find(x => x[0] === m)[1]} por dia`)}
+        ${barrasDia(diario, m, x => `${diaSemana(x.dia)} ${dataCurta(x.dia)} · ${plural(x[m], rot[0], rot[1])}`)}</section>
+      <section class="card c6">${cab("Semana a semana", "Como evoluiu", "Semanas de segunda a domingo. A primeira e a última podem estar incompletas.")}
+        ${tabela([["k", "Semana", v => `${dataCurta(v)}`, "num"], ["dias", "Dias", num], ["pessoas", "Pessoas/dia", (v, l) => dec(v / l.dias)], ["acessos", "Acessos", num], ["novas", "Contas novas", num]],
+          semanas, st.semOrdem, "data-sem-ordem")}</section>
+      <section class="card c6">${cab("Dia da semana", `Média de ${rot[1]} em cada dia`, "Ajuda a escolher o dia de mandar aviso ou abrir a lista.")}
+        ${barrasH(porDs.map(d => ({ rotulo: d.nome, valor: Math.round(d.media * 10) / 10, dica: `${d.nome}: ${dec(d.media)} em média (${plural(d.n, "dia", "dias")} no período)` })))}</section>
+      <section class="card c12">${cab("Engajamento", "O que o pessoal fez no período", "Comparado com o período anterior do mesmo tamanho.")}
+        <div class="mini">${eng.map(([r, v, a]) => `<div><b>${num(v)}</b><span>${r}</span>${delta(v, a)}</div>`).join("")}</div>
+        <div class="mini" style="margin-top:8px">
+          <div><b>${t.partidas ? dec(t.gols / t.partidas) : "–"}</b><span>Gols por partida</span></div>
+          <div><b>${t.confirmacoes ? dec(t.votos / t.confirmacoes) : "–"}</b><span>Votos por confirmação</span></div>
+          <div><b>${t.pessoas ? dec(t.acessos / t.pessoas) : "–"}</b><span>Acessos por pessoa</span></div>
+          <div><b>${t.partidas ? dec(t.confirmacoes / t.partidas) : "–"}</b><span>Confirmações por partida</span></div>
+        </div></section>
+      <section class="card c12"><details><summary class="h2" style="cursor:pointer">Tabela dia a dia</summary>
+        ${tabela([["dia", "Dia", v => `${diaSemana(v)} ${dataBr(v)}`, "num"], ["pessoas", "Pessoas", num], ["acessos", "Acessos", num], ["por", "Acessos/pessoa", v => v == null ? "–" : dec(v)], ["novas", "Contas novas", num]],
+          diario.map(x => ({ ...x, por: x.pessoas ? x.acessos / x.pessoas : null })), st.diaOrdem, "data-dia-ordem")}</details></section>
+    </div>`;
+}
+
+const MET_CALOR = [["acessos", "Acessos"], ["pessoas", "Pessoas"]];
+function abaHorarios(){
+  const cel = st.dados.calor || [], m = st.calorMet;
+  const porHora = Array.from({ length: 24 }, (_, h) => cel.filter(c => c.h === h).reduce((s, c) => s + c[m], 0));
+  const porDia = DIAS_CURTOS.map((_, d) => cel.filter(c => c.d === d).reduce((s, c) => s + c[m], 0));
+  const top = [...cel].sort((a, b) => b[m] - a[m]).slice(0, 5).filter(c => c[m]);
+  const pico = picos(cel), hPico = porHora.indexOf(Math.max(...porHora));
+  const total = porHora.reduce((s, v) => s + v, 0);
+  const faixa = (a, b) => porHora.slice(a, b).reduce((s, v) => s + v, 0);
+  const faixas = [["Madrugada (0h–6h)", faixa(0, 6)], ["Manhã (6h–12h)", faixa(6, 12)], ["Tarde (12h–18h)", faixa(12, 18)], ["Noite (18h–24h)", faixa(18, 24)]];
+  return `
+    <div class="ferramentas" style="margin:0 0 16px">${seg("data-calor-met", m, MET_CALOR)}</div>
+    <div class="kpis">
+      ${kpi("Dia mais forte", pico.dia, "Com mais acessos no período", "", true)}
+      ${kpi("Horário de pico", pico.hora, "Hora com mais acessos")}
+      ${kpi("Melhor hora pra avisar", total ? `${(hPico + 23) % 24}h` : "–", "1 hora antes do pico, pra pegar o pessoal entrando")}
+      ${kpi("Noite (18h–24h)", pct(faixas[3][1], total), `das ${m === "acessos" ? "aberturas" : "pessoas"} no período`)}
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <section class="card c12">${cab("Mapa de calor", "Dia da semana × hora", "Cada quadrado é uma hora da semana. Quanto mais escuro, mais " + (m === "acessos" ? "acessos" : "pessoas") + ".")}
+        ${calorHorario(cel, m)}</section>
+      <section class="card c8">${cab("Por hora", `${MET_CALOR.find(x => x[0] === m)[1]} em cada hora do dia`)}
+        ${barrasV(porHora.map((v, h) => ({ valor: v, dica: `${h}h · ${num(v)}` })), ["0h", "6h", "12h", "18h", "23h"])}</section>
+      <section class="card c4">${cab("Por período do dia", "Quando concentra")}
+        ${barrasH(faixas.map(([r, v]) => ({ rotulo: r.split(" ")[0], valor: v, dica: `${r}: ${num(v)}` })))}</section>
+      <section class="card c6">${cab("Por dia da semana", "Soma do período")}
+        ${barrasH(DIAS_CURTOS.map((d, i) => ({ rotulo: d, valor: porDia[i], dica: `${d}: ${num(porDia[i])}` })))}</section>
+      <section class="card c6">${cab("Top 5 horários", "Os momentos mais movimentados")}
+        ${top.length ? `<ol class="top5">${top.map((c, i) => `<li><span>${i + 1}</span><b>${DIAS_CURTOS[c.d]} · ${c.h}h</b><em>${plural(c.acessos, "acesso", "acessos")} · ${plural(c.pessoas, "pessoa", "pessoas")}</em></li>`).join("")}</ol>` : `<div class="empty">Ainda sem acessos registrados.</div>`}</section>
+    </div>`;
+}
+
+function abaOnde(){
+  const cid = st.dados.cidades || [], total = cid.reduce((s, c) => s + c.pessoas, 0);
+  const est = [];
+  cid.forEach(c => { const k = sigla(c.estado) || "?"; let e = est.find(x => x.k === k); if (!e) est.push(e = { k, nome: c.estado || "Sem estado", pessoas: 0, acessos: 0, cidades: 0 }); e.pessoas += c.pessoas; e.acessos += c.acessos; e.cidades++; });
+  est.sort((a, b) => b.pessoas - a.pessoas);
+  return `
+    <div class="kpis">
+      ${kpi("Cidades", num(cid.length), "Com pelo menos um acesso", "", true)}
+      ${kpi("Estados", num(est.length), est[0] ? `Mais forte: ${esc(est[0].nome)}` : "–")}
+      ${kpi("Cidade principal", cid[0] ? esc(cid[0].cidade) : "–", cid[0] ? `${pct(cid[0].pessoas, total)} das pessoas` : "Sem localização ainda")}
+      ${kpi("Fora da cidade principal", cid.length ? pct(total - cid[0].pessoas, total) : "–", "Potencial de crescer pra outras cidades")}
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <section class="card c8">${cab("Mapa de calor", "De onde o pessoal usa", "Cidade aproximada pela conexão de internet de cada aparelho.")}<div class="mapa-uso" id="mapaUso"></div></section>
+      <section class="card c4">${cab("Estados", plural(est.length, "estado", "estados"))}
+        ${barrasH(est.map(e => ({ rotulo: e.nome, valor: e.pessoas, dica: `${e.nome}: ${plural(e.pessoas, "pessoa", "pessoas")} em ${plural(e.cidades, "cidade", "cidades")}` })))}</section>
+      <section class="card c12">${cab("Todas as cidades", plural(cid.length, "cidade", "cidades"), "Toque no título da coluna pra ordenar.")}
+        ${tabela([["cidade", "Cidade", null, "txt"], ["uf", "UF", null, "txt"], ["pessoas", "Pessoas", num], ["acessos", "Acessos", num], ["por", "Acessos/pessoa", dec], ["fatia", "% das pessoas", v => `${Math.round(v)}%`]],
+          cid.map(c => ({ cidade: c.cidade, uf: sigla(c.estado), pessoas: c.pessoas, acessos: c.acessos, por: c.pessoas ? c.acessos / c.pessoas : 0, fatia: total ? 100 * c.pessoas / total : 0 })), st.cidOrdem, "data-cid-ordem")}</section>
+    </div>`;
+}
+
+function abaTelas(){
+  const p = st.dados, t = p.totais, telas = p.telas || [], ap = p.aparelhos || [];
+  const totAp = ap.reduce((s, a) => s + a.pessoas, 0), cel = ap.filter(a => a.dispositivo === "iphone" || a.dispositivo === "android").reduce((s, a) => s + a.pessoas, 0);
+  const top = telas[0];
+  return `
+    <div class="kpis">
+      ${kpi("Tela mais aberta", top ? esc(NOME_TELA[top.tela] || top.tela) : "–", top ? plural(top.acessos, "acesso", "acessos") : "Sem acessos ainda", "", true)}
+      ${kpi("Telas usadas", num(telas.length), `de ${num(Object.keys(NOME_TELA).length)} do app`)}
+      ${kpi("No celular", pct(cel, totAp), `${num(cel)} de ${num(totAp)} pessoas`)}
+      ${kpi("Instalaram o app", pct(p.instalado, t.pessoas), `${num(p.instalado)} de ${num(t.pessoas)} que usaram`)}
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <section class="card c12">${cab("Telas", "O que o pessoal mais abre", "Alcance = quantas das pessoas do período abriram aquela tela.")}
+        ${tabela([["nome", "Tela", null, "txt"], ["acessos", "Acessos", num], ["pessoas", "Pessoas", num], ["por", "Acessos/pessoa", dec], ["alcance", "Alcance", v => `<span class="medidor"><i style="width:${Math.min(100, v)}%"></i></span>${Math.round(v)}%`]],
+          telas.map(x => ({ nome: NOME_TELA[x.tela] || x.tela, acessos: x.acessos, pessoas: x.pessoas, por: x.pessoas ? x.acessos / x.pessoas : 0, alcance: t.pessoas ? 100 * x.pessoas / t.pessoas : 0 })), st.telaOrdem, "data-tela-ordem")}</section>
+      <section class="card c6">${cab("Aparelhos", "Por onde entram")}
+        ${barrasH(ap.map(x => ({ rotulo: NOME_APARELHO[x.dispositivo] || x.dispositivo, valor: x.pessoas, dica: `${NOME_APARELHO[x.dispositivo] || x.dispositivo}: ${plural(x.pessoas, "pessoa", "pessoas")}` })))}</section>
+      <section class="card c6">${cab("Instalação", "Quem colocou o app na tela inicial", "Quem instala tende a voltar mais. Vale lembrar a galera no grupo.")}
+        ${barrasH([{ rotulo: "Usaram", valor: t.pessoas, dica: `${num(t.pessoas)} pessoas usaram no período` }, { rotulo: "Instalaram", valor: p.instalado, dica: `${num(p.instalado)} instalaram` }])}</section>
+    </div>`;
+}
+
+function abaPeladas(){
+  const l = (st.dados.peladas || []).map(x => ({ ...x, engaj: x.jogadores ? 100 * x.ativos7 / x.jogadores : 0, parada: x.ultima_partida ? diasDesde(x.ultima_partida) : null }));
+  const ativas = l.filter(x => x.parada != null && x.parada <= 10).length;
+  return `
+    <div class="kpis">
+      ${kpi("Peladas", num(l.length), `${num(ativas)} com partida nos últimos 10 dias`, "", true)}
+      ${kpi("Jogadores", num(l.reduce((s, x) => s + x.jogadores, 0)), "Somando todas as peladas")}
+      ${kpi("Ativos em 7 dias", num(l.reduce((s, x) => s + x.ativos7, 0)), "Somando todas as peladas")}
+      ${kpi("Paradas", num(l.filter(x => x.parada == null || x.parada > 10).length), "Sem partida há mais de 10 dias")}
+    </div>
+    <div class="grade" style="margin-top:16px">
+      <section class="card c12">${cab("Peladas", "Quem mais usa", "Toque no título da coluna pra ordenar.")}
+        <div id="tabPeladas">${tabela([["nome", "Pelada", null, "txt"], ["jogadores", "Jogadores", num], ["ativos7", "Ativos 7d", num], ["engaj", "% ativos", v => `<span class="medidor"><i style="width:${Math.min(100, v)}%"></i></span>${Math.round(v)}%`],
+          ["acessos", "Acessos", num], ["partidas", "Partidas", num], ["parada", "Última partida", (v, x) => x.ultima_partida ? `${dataBr(x.ultima_partida)} <span class="selo ${v <= 10 ? "dev" : "alerta"}">${v <= 10 ? "em dia" : `há ${v} dias`}</span>` : "–"]],
+          l, st.ordem, "data-ordem")}</div></section>
+      <section class="card c12">${cab("Engajamento", "% dos jogadores que abriram o app nos últimos 7 dias")}
+        ${barrasH(l.map(x => ({ rotulo: x.nome, valor: Math.round(x.engaj), dica: `${x.nome}: ${num(x.ativos7)} de ${num(x.jogadores)} jogadores` })))}</section>
+    </div>`;
+}
+
+function abaCadastros(){
+  const c = st.cad || [];
+  const funil = [["Contas", c.length], ["Em alguma pelada", c.filter(u => u.peladas.length).length], ["Abriram em 30 dias", c.filter(u => u.acessos_30d > 0).length], ["Ativos em 7 dias", c.filter(u => u.ultimo_acesso && diasDesde(u.ultimo_acesso) < 7).length]];
+  const semanas = Array.from({ length: 12 }, (_, i) => { const fim = Date.now() - i * 7 * 864e5, ini = fim - 7 * 864e5;
+    return { rot: new Date(ini + 864e5).toISOString().slice(0, 10), n: c.filter(u => { const t = Date.parse(u.criado_em); return t > ini && t <= fim; }).length }; }).reverse();
+  return `
+    <div class="grade">
+      <section class="card c6">${cab("Funil", "Da conta criada ao uso de verdade", "Cada barra é quanto sobra da etapa anterior.")}
+        <ul class="funil">${funil.map(([r, v], i) => `<li><span>${r}</span><span class="t"><i style="width:${funil[0][1] ? Math.max(v ? 2 : 0, 100 * v / funil[0][1]) : 0}%"></i></span><b>${num(v)}</b><s>${i ? pct(v, funil[i - 1][1]) : ""}</s></li>`).join("")}</ul></section>
+      <section class="card c6">${cab("Crescimento", "Contas novas por semana", "Últimas 12 semanas.")}
+        ${barrasV(semanas.map(s => ({ valor: s.n, dica: `Semana de ${dataCurta(s.rot)}: ${plural(s.n, "conta nova", "contas novas")}` })), [dataCurta(semanas[0].rot), dataCurta(semanas[6].rot), dataCurta(semanas[11].rot)])}</section>
+      <section class="card c12" id="cardCad">${cardCadastros()}</section>
+    </div>`;
+}
+
+const DESENHO_ABA = { visao: abaVisao, uso: abaUso, horarios: abaHorarios, onde: abaOnde, telas: abaTelas, peladas: abaPeladas, cadastros: abaCadastros };
+function desenharAba(){
+  const aba = abaAtual(), info = ABAS.find(a => a[0] === aba), p = st.dados;
+  document.querySelectorAll("[data-aba-link]").forEach(a => { const on = a.dataset.abaLink === aba; a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  const el = document.getElementById("conteudo"); if (!el) return;
+  el.innerHTML = `
+    <div class="cab">
+      <div><h1>${info[1]}</h1><p>${info[2]} · ${dataBr(p.desde)} a ${dataBr(p.ate)} · horário de Brasília</p></div>
+      <button class="btn ghost" id="atualizar">Atualizar</button>
+    </div>
+    ${DESENHO_ABA[aba]()}`;
+  if (aba === "onde") desenharMapa(p.cidades || []);
+}
+function desenhar(){
   raiz.innerHTML = `
   <div class="app">
     <aside class="side">
@@ -462,97 +752,18 @@ function desenhar(){
       <div><h6>Período</h6>
         <div class="periodo">${[7, 30, 90].map(n => `<button data-dias="${n}" class="${st.dias === n ? "on" : ""}">${n} dias</button>`).join("")}</div>
       </div>
-      <nav><h6>Seções</h6><ul class="secoes">${SECOES.map(([id, r]) => `<li><a href="#${id}">${r}</a></li>`).join("")}</ul></nav>
+      <nav aria-label="Abas do analytics"><h6>Análises</h6><ul class="secoes">${ABAS.map(([id, r]) => `<li><a href="#${id}" data-aba-link="${id}">${r}</a></li>`).join("")}</ul></nav>
       <div class="pe">
         <div><b>${esc(st.nome)}</b>Dev</div>
         <a class="btn-s" href="./">Abrir o app</a>
         <button class="btn-s" id="sair">Sair</button>
       </div>
     </aside>
-
-    <main class="main">
-      <div class="cab" id="visao">
-        <div><h1>Uso do Anotou</h1>
-          <p>${dataBr(p.desde)} a ${dataBr(p.ate)} · horário de Brasília · dev e modo fantasma fora da conta</p></div>
-        <button class="btn ghost" id="atualizar">Atualizar</button>
-      </div>
-      ${semDados ? `<p class="hint" style="margin:0 0 14px">O registro de acessos começou há pouco: uso, horários, cidades e aparelhos aparecem conforme as pessoas abrem o app. Contas, peladas e partidas já mostram o histórico.</p>` : ""}
-
-      <div class="kpis">
-        <div class="kpi destaque"><span>Ativos em 7 dias</span><b>${num(a.d7)}</b><small>${num(a.hoje)} hoje · ${num(a.d30)} em 30 dias</small></div>
-        <div class="kpi"><span>Retenção semanal</span><b>${pct(a.voltaram, a.semana_passada)}</b><small>${num(a.voltaram)} de ${num(a.semana_passada)} da semana passada voltaram</small></div>
-        <div class="kpi"><span>Frequência (hoje / 30 dias)</span><b>${pct(a.hoje, a.d30)}</b><small>Dos ativos no mês, quantos abriram hoje</small></div>
-        <div class="kpi"><span>Instalaram o app</span><b>${pct(p.instalado, t.pessoas)}</b><small>${num(p.instalado)} de ${num(t.pessoas)} que usaram</small></div>
-        <div class="kpi"><span>Contas criadas</span><b>${num(t.contas)}</b><small>+${num(t.novas_contas)} no período · ${num(t.perfis_pendentes)} esperando cadastro</small></div>
-        <div class="kpi"><span>Peladas ativas</span><b>${num(t.peladas_ativas)}</b><small>+${num(t.peladas_novas)} no período</small></div>
-        <div class="kpi"><span>Acessos no período</span><b>${num(t.acessos)}</b><small>${t.pessoas ? dec(t.acessos / t.pessoas) : "–"} por pessoa</small></div>
-        <div class="kpi"><span>Partidas no período</span><b>${num(t.partidas)}</b><small>${num(t.gols)} gols · ${t.partidas ? dec(t.gols / t.partidas) : "–"} por partida</small></div>
-      </div>
-
-      <div class="grade" style="margin-top:14px">
-        <section class="card c8" id="uso">
-          <div class="eyebrow">Uso por dia</div><div class="h2">Pessoas que abriram o app</div>
-          ${barrasDia(diario, "pessoas", x => `${diaSemana(x.dia)} ${dataCurta(x.dia)} · ${plural(x.pessoas, "pessoa", "pessoas")} · ${plural(x.acessos, "acesso", "acessos")}`)}
-          <div class="mini">
-            <div><b>${dec(pessoasDia)}</b><span>Pessoas por dia, média</span></div>
-            <div><b>${melhorDia && melhorDia.pessoas ? num(melhorDia.pessoas) : "–"}</b><span>Melhor dia${melhorDia && melhorDia.pessoas ? ` · ${dataCurta(melhorDia.dia)}` : ""}</span></div>
-            <div><b>${pico.dia}</b><span>Dia da semana mais forte</span></div>
-            <div><b>${pico.hora}</b><span>Horário de pico</span></div>
-          </div>
-        </section>
-        <section class="card c4">
-          <div class="eyebrow">Crescimento</div><div class="h2">Novas contas por dia</div>
-          ${barrasDia(diario, "novas", x => `${diaSemana(x.dia)} ${dataCurta(x.dia)} · ${plural(x.novas, "conta nova", "contas novas")}`)}
-          <p class="note">${plural(t.novas_contas, "conta nova", "contas novas")} em ${st.dias} dias.</p>
-        </section>
-
-        <section class="card c12" id="horarios">
-          <div class="eyebrow">Mapa de calor</div><div class="h2">Quando o pessoal usa</div>
-          <p class="note">Cada quadrado é uma hora da semana. Quanto mais escuro, mais acessos.</p>
-          ${calorHorario(p.calor || [])}
-        </section>
-
-        <section class="card c7" id="onde">
-          <div class="eyebrow">Mapa de calor</div><div class="h2">De onde o pessoal usa</div>
-          <p class="note">Cidade aproximada pela conexão de internet de cada aparelho.</p>
-          <div class="mapa-uso" id="mapaUso"></div>
-        </section>
-        <section class="card c5">
-          <div class="eyebrow">Cidades</div><div class="h2">${plural(p.cidades.length, "cidade", "cidades")}</div>
-          ${barrasH(p.cidades.slice(0, 12).map(c => ({ rotulo: `${c.cidade}${c.estado ? ` · ${sigla(c.estado)}` : ""}`, valor: c.pessoas,
-            dica: `${c.cidade}: ${plural(c.pessoas, "pessoa", "pessoas")}, ${plural(c.acessos, "acesso", "acessos")}` })))}
-        </section>
-
-        <section class="card c6" id="telas">
-          <div class="eyebrow">O que mais usam</div><div class="h2">Telas mais abertas</div>
-          ${barrasH(p.telas.map(x => ({ rotulo: NOME_TELA[x.tela] || x.tela, valor: x.acessos, dica: `${NOME_TELA[x.tela] || x.tela}: ${plural(x.acessos, "acesso", "acessos")} de ${plural(x.pessoas, "pessoa", "pessoas")}` })))}
-        </section>
-        <section class="card c6">
-          <div class="eyebrow">Por onde entram</div><div class="h2">Aparelhos</div>
-          ${barrasH(p.aparelhos.map(x => ({ rotulo: NOME_APARELHO[x.dispositivo] || x.dispositivo, valor: x.pessoas, dica: `${NOME_APARELHO[x.dispositivo] || x.dispositivo}: ${plural(x.pessoas, "pessoa", "pessoas")}` })))}
-        </section>
-
-        <section class="card c12" id="engajamento">
-          <div class="eyebrow">Engajamento no período</div><div class="h2">O que o pessoal fez</div>
-          <div class="mini">
-            <div><b>${num(t.confirmacoes)}</b><span>Confirmações de presença</span></div>
-            <div><b>${num(t.votos)}</b><span>Votos dados</span></div>
-            <div><b>${num(t.partidas)}</b><span>Partidas registradas</span></div>
-            <div><b>${num(t.gols)}</b><span>Gols registrados</span></div>
-          </div>
-        </section>
-
-        <section class="card c12" id="peladas">
-          <div class="eyebrow">Peladas</div><div class="h2">Quem mais usa</div>
-          <p class="note">Toque no título da coluna pra ordenar.</p>
-          <div id="tabPeladas">${tabelaPeladas(p.peladas || [])}</div>
-        </section>
-        <section class="card c12" id="cadastros">${cardCadastros()}</section>
-      </div>
-    </main>
+    <main class="main" id="conteudo"></main>
   </div>`;
-  desenharMapa(p.cidades || []);
+  desenharAba();
 }
+addEventListener("hashchange", () => { if (st.dados) { desenharAba(); window.scrollTo(0, 0); } });
 
 /* mapa com calor por cidade (Leaflet + OpenStreetMap), carregado só quando precisa */
 let leafletPronto = null;
@@ -585,15 +796,19 @@ async function desenharMapa(cidades){
 document.addEventListener("click", async e => {
   const per = e.target.closest("[data-dias]");
   if (per) { st.dias = Number(per.dataset.dias); gravar("analytics.dias", st.dias); return carregar(); }
-  const th = e.target.closest("[data-ordem]");
-  if (th) { st.ordem = th.dataset.ordem; document.getElementById("tabPeladas").innerHTML = tabelaPeladas(st.dados.peladas || []); return; }
+  // escolhas dentro das abas: métrica dos gráficos e ordem das tabelas
+  const ESCOLHAS = { "data-ordem": "ordem", "data-uso-met": "usoMet", "data-calor-met": "calorMet", "data-cid-ordem": "cidOrdem", "data-tela-ordem": "telaOrdem", "data-dia-ordem": "diaOrdem", "data-sem-ordem": "semOrdem" };
+  for (const [attr, campo] of Object.entries(ESCOLHAS)) {
+    const el = e.target.closest(`[${attr}]`);
+    if (el) { st[campo] = el.getAttribute(attr); const y = scrollY; desenharAba(); scrollTo(0, y); return; }
+  }
   if (e.target.closest("#atualizar")) return carregar();
   if (e.target.closest("#sair")) { await sb.auth.signOut({ scope: "local" }); st.dados = null; st.cad = null; telaLogin(); return; }
   // cadastros
   const cf = e.target.closest("[data-cad-filtro]");
-  if (cf) { st.cadFiltro = cf.dataset.cadFiltro; gravar("analytics.cadFiltro", st.cadFiltro); document.getElementById("cadastros").innerHTML = cardCadastros(); return; }
+  if (cf) { st.cadFiltro = cf.dataset.cadFiltro; gravar("analytics.cadFiltro", st.cadFiltro); document.getElementById("cardCad").innerHTML = cardCadastros(); return; }
   const co = e.target.closest("[data-cad-ordem]");
-  if (co) { st.cadOrdem = co.dataset.cadOrdem; document.getElementById("cadastros").innerHTML = cardCadastros(); return; }
+  if (co) { st.cadOrdem = co.dataset.cadOrdem; document.getElementById("cardCad").innerHTML = cardCadastros(); return; }
   if (e.target.closest("#baixarCsv")) return baixarCsv();
   const dv = e.target.closest("[data-dev]");
   if (dv && !dv.disabled) { const u = st.cad.find(x => x.id === dv.dataset.dev); return mudarFuncao(u.id, "dev_definir", { jogador: u.id, ligar: !u.dev }); }
