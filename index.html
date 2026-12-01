@@ -856,6 +856,7 @@ function renderMenuPerfil(){
     ${!app.modoDev && !app.fantasma && (app.peladas.length > 1 || app.dev) ? `<button role="menuitem" data-act="trocar">Trocar de pelada</button>` : ""}
     ${app.dev && !app.modoDev && !app.fantasma ? `<button role="menuitem" data-act="painel">Painel do dev</button>` : ""}
     ${app.dev || !OFICIAL ? `<a role="menuitem" href="analytics.html">Analytics</a>` : ""}
+    ${app.dev ? `<a role="menuitem" href="kanban.html">Kanban</a>` : ""}
     <button class="sair" role="menuitem" data-act="sair">Sair da conta</button>`;
 }
 

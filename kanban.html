@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anotou · Kanban</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<style>
+/* Área do dev: Kanban. Mesmo layout do Analytics (barra lateral escura + área de trabalho). */
+:root{
+  --bg:#F4F4F4; --card:#FFFFFF; --ink:#0E0E0E; --ink-2:#5C5C5C; --ink-3:#8C8C8C;
+  --line:#E6E6E6; --soft:#F6F6F6; --lime:#B5F23D; --lime-soft:#E9FBC5;
+  --mono:'Geist Mono',ui-monospace,monospace;
+  --r:12px; --shadow:0 1px 0 rgba(0,0,0,.03), 0 8px 24px -12px rgba(0,0,0,.08);
+  --side:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+.faixa-teste{position:sticky;top:0;z-index:50;background:#F59E0B;color:#0E0E0E;text-align:center;font-size:12px;font-weight:600;padding:5px 12px}
+
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:var(--ink);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:21px;letter-spacing:-.04em}
+.brand svg{width:22px;height:22px}
+.brand small{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;background:var(--lime);color:var(--ink);border-radius:6px;padding:2px 6px;margin-left:2px}
+.side h6{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8C8C8C;margin-bottom:8px}
+.secoes{list-style:none;display:flex;flex-direction:column;gap:2px}
+.secoes a,.secoes button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;text-decoration:none;font-size:13.5px;color:#D6D6D6;padding:7px 10px;border-radius:8px}
+.secoes a:hover,.secoes button:hover{background:#1F1F1F;color:#fff}
+.secoes .on{background:var(--lime);color:var(--ink)}
+.secoes .on:hover{background:var(--lime);color:var(--ink)}
+.secoes em{font-style:normal;font-family:var(--mono);font-size:11.5px;opacity:.75}
+.side .pe{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#BDBDBD}
+.side .pe b{color:#fff;font-weight:600;font-size:13px;display:block}
+.side .pe .btn-s{text-align:left;color:#D6D6D6;text-decoration:underline;text-underline-offset:3px}
+
+.main{padding:26px 28px 40px;min-width:0;display:flex;flex-direction:column}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.cab h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.cab p{font-size:13px;color:var(--ink-2);margin-top:4px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.btn.perigo{background:#FEE4E2;color:#B42318}
+.busca{font:inherit;font-size:13px;border:0;border-radius:999px;padding:9px 14px;background:var(--card);box-shadow:var(--shadow);min-width:0;width:220px}
+.empty{font-size:13px;color:var(--ink-3);text-align:center;padding:28px 10px}
+.note{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.45}
+
+/* quadro */
+.quadro{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;flex:1;align-items:start}
+.coluna{background:#EAEAEA;border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:240px;transition:background .15s}
+.coluna.alvo{background:var(--lime-soft);box-shadow:inset 0 0 0 2px var(--lime)}
+.coluna header{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 2px}
+.coluna header b{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.coluna header b i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.coluna header span{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.coluna .novo{font-size:13px;color:var(--ink-2);text-align:left;padding:8px 10px;border-radius:8px}
+.coluna .novo:hover{background:#DEDEDE;color:var(--ink)}
+.cartao{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:11px 12px;cursor:grab;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;border-left:3px solid transparent}
+.cartao:active{cursor:grabbing}
+.cartao.arrastando{opacity:.45}
+.cartao.p-alta{border-left-color:#E5484D}
+.cartao.p-media{border-left-color:#F59E0B}
+.cartao h3{font-size:14px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.cartao p{font-size:12.5px;color:var(--ink-2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.etiquetas{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.tag{font-size:11px;font-weight:500;padding:2px 7px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
+.tag.area{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag.quem{margin-left:auto;font-family:var(--mono);background:var(--lime-soft);border-color:transparent;color:var(--ink)}
+
+/* modal */
+.fundo{position:fixed;inset:0;z-index:70;background:rgba(14,14,14,.45);display:grid;place-items:center;padding:16px}
+.modal{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px;width:min(100%,520px);max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.modal h2{font-size:19px;font-weight:600;letter-spacing:-.03em}
+.modal label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;min-width:0}
+.modal input,.modal textarea,.modal select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);width:100%;min-width:0}
+.modal textarea{min-height:110px;resize:vertical;line-height:1.45}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .rodape{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.modal .rodape .btn.perigo{margin-right:auto}
+.modal .meta{font-size:11.5px;color:var(--ink-3)}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login form{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:28px;width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:24px;font-weight:600;letter-spacing:-.03em}
+.login label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500}
+.login input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--soft)}
+.login .btn{justify-content:center;padding:12px;font-size:14px}
+.msg{font-size:13px;color:#B42318;min-height:1em}
+
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:16px;gap:14px}
+  .secoes{flex-direction:row;overflow-x:auto;gap:4px}
+  .secoes a,.secoes button{white-space:nowrap;background:#1F1F1F;gap:8px}
+  .side .pe{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .main{padding:18px 16px 30px}
+  .busca{width:100%}
+  .acoes{width:100%}
+  .quadro{grid-auto-columns:minmax(250px,82vw);scroll-snap-type:x mandatory}
+  .coluna{scroll-snap-align:start}
+  .duas{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="raiz"><div class="empty" style="padding-top:40vh">Carregando…</div></div>
+<div id="camada"></div>
+<script>
+/* Mesmo esquema do app: anotoumeugol.com usa o banco oficial, qualquer outro endereço usa o de testes. */
+const BANCOS = {
+  oficial: { url: "https://rsqyxsjqdkgkcwexbkfi.supabase.co", key: "sb_publishable_VsGcdzuHKXG3cVMuBact2g_VnTJEFgB" },
+  teste: { url: "https://obhrxutnpgknvuqqlfvb.supabase.co", key: "sb_publishable_NcsSb-8kpIf0ZnUOxMMhKg_1ck11vdd" }
+};
+const OFICIAL = /(^|\.)anotoumeugol\.com$/.test(location.hostname);
+const { url, key } = OFICIAL ? BANCOS.oficial : BANCOS.teste;
+if (!OFICIAL) document.body.insertAdjacentHTML("afterbegin", `<div class="faixa-teste">Ambiente de testes · banco de testes</div>`);
+// mesma sessão do Analytics (área do dev): entrou num, entrou no outro. Separada do app.
+const sb = supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "anotou-analytics" } });
+const raiz = document.getElementById("raiz"), camada = document.getElementById("camada");
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dataBr = s => { const [y, m, d] = s.slice(0, 10).split("-"); return `${d}/${m}/${y}`; };
+const ler = k => { try { return localStorage.getItem("anotou." + k); } catch { return null; } };
+const gravar = (k, v) => { try { localStorage.setItem("anotou." + k, v); } catch {} };
+const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#B5F23D"/><path fill="#0E0E0E" d="M11.1 17.085C10.44 17.085 9.858 16.971 9.354 16.743C8.862 16.503 8.478 16.179 8.202 15.771C7.926 15.351 7.788 14.859 7.788 14.295C7.788 13.767 7.902 13.293 8.13 12.873C8.37 12.453 8.736 12.099 9.228 11.811C9.72 11.523 10.338 11.319 11.082 11.199L14.466 10.641V12.243L11.478 12.765C10.938 12.861 10.542 13.035 10.29 13.287C10.038 13.527 9.912 13.839 9.912 14.223C9.912 14.595 10.05 14.901 10.326 15.141C10.614 15.369 10.98 15.483 11.424 15.483C11.976 15.483 12.456 15.363 12.864 15.123C13.284 14.883 13.608 14.565 13.836 14.169C14.064 13.761 14.178 13.311 14.178 12.819V10.317C14.178 9.837 13.998 9.447 13.638 9.147C13.29 8.835 12.822 8.679 12.234 8.679C11.694 8.679 11.22 8.823 10.812 9.111C10.416 9.387 10.122 9.747 9.93 10.191L8.238 9.345C8.418 8.865 8.712 8.445 9.12 8.085C9.528 7.713 10.002 7.425 10.542 7.221C11.094 7.017 11.676 6.915 12.288 6.915C13.056 6.915 13.734 7.059 14.322 7.347C14.922 7.635 15.384 8.037 15.708 8.553C16.044 9.057 16.212 9.645 16.212 10.317V16.869H14.268V15.105L14.682 15.159C14.454 15.555 14.16 15.897 13.8 16.185C13.452 16.473 13.05 16.695 12.594 16.851C12.15 17.007 11.652 17.085 11.1 17.085Z"/></svg>`;
+
+/* áreas do dev: cada uma é uma página própria, com o mesmo layout */
+const AREAS = [["analytics.html", "Analytics"], ["kanban.html", "Kanban"]];
+const COLUNAS = [
+  ["ideias", "Ideias", "#8C8C8C"], ["fazer", "A fazer", "#3E63DD"], ["fazendo", "Fazendo", "#F59E0B"],
+  ["teste", "Em teste", "#8E4EC6"], ["pronto", "Pronto", "#4C8212"]
+];
+const AREAS_APP = ["App", "Cartola", "Analytics", "Banco", "Design", "Comercial", "Bug"];
+const PRIORIDADES = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]];
+const st = { user: null, nome: "", devs: [], cartoes: [], filtro: ler("kanban.filtro") || "", busca: "" };
+const nomeDev = id => (st.devs.find(d => d.id === id) || {}).nome || "";
+
+/* ===================== ENTRADA (só dev) ===================== */
+function telaLogin(msg = ""){
+  raiz.innerHTML = `
+    <div class="login"><form id="fLogin">
+      <div class="brand" style="color:var(--ink)">${LOGO}anotou<small>Kanban</small></div>
+      <h1>Entrar como dev</h1>
+      <p class="note" style="margin-top:-6px">Só conta de dev abre o Kanban. O login aqui é separado do app.</p>
+      <label>E-mail<input name="email" type="email" autocomplete="email" value="${esc(ler("email") || "")}" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+      <button class="btn">Entrar</button>
+      <p class="msg" id="msg">${esc(msg)}</p>
+    </form></div>`;
+  document.getElementById("fLogin").addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = new FormData(e.target);
+    document.getElementById("msg").textContent = "Entrando…";
+    const r = await sb.auth.signInWithPassword({ email: d.get("email"), password: d.get("senha") });
+    if (r.error) { document.getElementById("msg").textContent = r.error.message === "Invalid login credentials" ? "E-mail ou senha incorretos." : r.error.message; return; }
+    gravar("email", d.get("email"));
+    iniciar(r.data.user);
+  });
+}
+async function iniciar(user){
+  st.user = user;
+  try {
+    // a função só devolve a lista pra quem é dev; pra qualquer outra conta vem vazia
+    st.devs = ok(await sb.rpc("kanban_devs")) || [];
+    if (!st.devs.some(d => d.id === user.id)) { await sb.auth.signOut({ scope: "local" }); return telaLogin("Essa conta não é de dev. O Kanban é só pros devs."); }
+    st.nome = nomeDev(user.id) || user.email;
+  } catch (e) { return telaLogin(e.message || String(e)); }
+  carregar();
+}
+async function carregar(){
+  if (!st.cartoes.length) raiz.innerHTML = `<div class="empty" style="padding-top:40vh">Carregando o quadro…</div>`;
+  try { st.cartoes = ok(await sb.from("kanban_cartoes").select("*").order("posicao").order("criado_em")); }
+  catch (e) { raiz.innerHTML = `<div class="empty" style="padding-top:40vh">Não deu pra abrir o quadro: ${esc(e.message || e)}</div>`; return; }
+  desenhar();
+}
+
+/* ===================== PÁGINA ===================== */
+const visiveis = () => st.cartoes.filter(c =>
+  (!st.filtro || c.area === st.filtro) &&
+  (!st.busca || (c.titulo + " " + (c.descricao || "")).toLowerCase().includes(st.busca.toLowerCase())));
+
+function cartaoHtml(c){
+  return `<button class="cartao p-${esc(c.prioridade)}" draggable="true" data-id="${c.id}">
+    <h3>${esc(c.titulo)}</h3>
+    ${c.descricao ? `<p>${esc(c.descricao)}</p>` : ""}
+    <div class="etiquetas">
+      ${c.area ? `<span class="tag area">${esc(c.area)}</span>` : ""}
+      ${c.prioridade === "alta" ? `<span class="tag">Prioridade alta</span>` : ""}
+      ${c.responsavel ? `<span class="tag quem">${esc(nomeDev(c.responsavel))}</span>` : ""}
+    </div>
+  </button>`;
+}
+function desenharQuadro(){
+  const lista = visiveis();
+  document.getElementById("quadro").innerHTML = COLUNAS.map(([id, nome, cor]) => {
+    const itens = lista.filter(c => c.coluna === id);
+    return `<section class="coluna" data-coluna="${id}">
+      <header><b><i style="background:${cor}"></i>${nome}</b><span>${itens.length}</span></header>
+      ${itens.map(cartaoHtml).join("")}
+      <button class="novo" data-novo="${id}">+ Novo cartão</button>
+    </section>`;
+  }).join("");
+}
+function desenhar(){
+  const contagem = a => st.cartoes.filter(c => (!a || c.area === a) && c.coluna !== "pronto").length;
+  raiz.innerHTML = `
+  <div class="app">
+    <aside class="side">
+      <div class="brand">${LOGO}anotou<small>Dev</small></div>
+      <nav><h6>Áreas</h6><ul class="secoes">${AREAS.map(([h, r]) => `<li><a href="${h}" class="${h === "kanban.html" ? "on" : ""}">${r}</a></li>`).join("")}</ul></nav>
+      <nav><h6>Filtrar por assunto</h6><ul class="secoes">
+        ${["", ...AREAS_APP].map(a => `<li><button data-filtro="${esc(a)}" class="${st.filtro === a ? "on" : ""}">${a || "Tudo"}<em>${contagem(a)}</em></button></li>`).join("")}
+      </ul></nav>
+      <div class="pe">
+        <div><b>${esc(st.nome)}</b>Dev</div>
+        <a class="btn-s" href="./">Abrir o app</a>
+        <button class="btn-s" id="sair">Sair</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="cab">
+        <div><h1>Kanban do Anotou</h1>
+          <p>O que está sendo feito no app · arraste os cartões entre as colunas · só devs veem</p></div>
+        <div class="acoes">
+          <input class="busca" id="busca" type="search" placeholder="Buscar cartão" value="${esc(st.busca)}">
+          <button class="btn ghost" id="atualizar">Atualizar</button>
+          <button class="btn" data-novo="ideias">+ Novo cartão</button>
+        </div>
+      </div>
+      <div class="quadro" id="quadro"></div>
+    </main>
+  </div>`;
+  desenharQuadro();
+}
+
+/* ===================== CARTÃO (criar / editar) ===================== */
+function abrirCartao(c){
+  const novo = !c.id;
+  camada.innerHTML = `
+  <div class="fundo" id="fundo"><form class="modal" id="fCartao">
+    <h2>${novo ? "Novo cartão" : "Editar cartão"}</h2>
+    <label>Título<input name="titulo" required maxlength="140" value="${esc(c.titulo || "")}"></label>
+    <label>Descrição<textarea name="descricao" placeholder="O que é, por que importa, como testar">${esc(c.descricao || "")}</textarea></label>
+    <div class="duas">
+      <label>Coluna<select name="coluna">${COLUNAS.map(([id, n]) => `<option value="${id}" ${c.coluna === id ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>Assunto<select name="area"><option value="">—</option>${AREAS_APP.map(a => `<option ${c.area === a ? "selected" : ""}>${a}</option>`).join("")}</select></label>
+      <label>Prioridade<select name="prioridade">${PRIORIDADES.map(([v, n]) => `<option value="${v}" ${(c.prioridade || "media") === v ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>Responsável<select name="responsavel"><option value="">Ninguém ainda</option>${st.devs.map(d => `<option value="${d.id}" ${c.responsavel === d.id ? "selected" : ""}>${esc(d.nome)}</option>`).join("")}</select></label>
+    </div>
+    ${novo ? "" : `<p class="meta">Criado em ${dataBr(c.criado_em)}${c.criado_por ? ` por ${esc(nomeDev(c.criado_por) || "dev")}` : ""} · atualizado em ${dataBr(c.atualizado_em)}</p>`}
+    <p class="msg" id="msgCartao"></p>
+    <div class="rodape">
+      ${novo ? "" : `<button type="button" class="btn perigo" id="apagar">Apagar</button>`}
+      <button type="button" class="btn ghost" id="fechar">Cancelar</button>
+      <button class="btn">${novo ? "Criar" : "Salvar"}</button>
+    </div>
+  </form></div>`;
+  const f = document.getElementById("fCartao");
+  f.titulo.focus();
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    const dados = { titulo: d.titulo.trim(), descricao: d.descricao.trim() || null, coluna: d.coluna, area: d.area || null,
+      prioridade: d.prioridade, responsavel: d.responsavel || null };
+    if (novo || dados.coluna !== c.coluna) dados.posicao = proximaPosicao(dados.coluna);
+    document.getElementById("msgCartao").textContent = "Salvando…";
+    try {
+      if (novo) ok(await sb.from("kanban_cartoes").insert({ ...dados, criado_por: st.user.id }));
+      else ok(await sb.from("kanban_cartoes").update(dados).eq("id", c.id));
+    } catch (er) { document.getElementById("msgCartao").textContent = er.message || String(er); return; }
+    fecharModal(); carregar();
+  });
+  const apagar = document.getElementById("apagar");
+  if (apagar) apagar.addEventListener("click", async () => {
+    if (apagar.dataset.certeza !== "1") { apagar.dataset.certeza = "1"; apagar.textContent = "Toque de novo pra apagar"; return; }
+    try { ok(await sb.from("kanban_cartoes").delete().eq("id", c.id)); } catch (er) { document.getElementById("msgCartao").textContent = er.message || String(er); return; }
+    fecharModal(); carregar();
+  });
+}
+const fecharModal = () => { camada.innerHTML = ""; };
+const proximaPosicao = col => Math.max(0, ...st.cartoes.filter(c => c.coluna === col).map(c => Number(c.posicao) || 0)) + 1;
+
+/* ===================== ARRASTAR ENTRE COLUNAS ===================== */
+let arrastando = null;
+document.addEventListener("dragstart", e => {
+  const el = e.target.closest && e.target.closest(".cartao");
+  if (!el) return;
+  arrastando = el.dataset.id; el.classList.add("arrastando");
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", arrastando);
+});
+document.addEventListener("dragend", e => {
+  const el = e.target.closest && e.target.closest(".cartao");
+  if (el) el.classList.remove("arrastando");
+  document.querySelectorAll(".coluna.alvo").forEach(c => c.classList.remove("alvo"));
+  arrastando = null;
+});
+document.addEventListener("dragover", e => {
+  const col = e.target.closest && e.target.closest(".coluna");
+  if (!col || !arrastando) return;
+  e.preventDefault();
+  document.querySelectorAll(".coluna.alvo").forEach(c => c !== col && c.classList.remove("alvo"));
+  col.classList.add("alvo");
+});
+document.addEventListener("drop", async e => {
+  const col = e.target.closest && e.target.closest(".coluna");
+  if (!col || !arrastando) return;
+  e.preventDefault();
+  const c = st.cartoes.find(x => x.id === arrastando), destino = col.dataset.coluna;
+  // posição: antes do cartão em que soltou, ou no fim da coluna
+  const alvo = e.target.closest(".cartao");
+  const daColuna = st.cartoes.filter(x => x.coluna === destino && x.id !== c.id).sort((a, b) => a.posicao - b.posicao);
+  let posicao;
+  if (alvo && alvo.dataset.id !== c.id) {
+    const i = daColuna.findIndex(x => x.id === alvo.dataset.id);
+    const antes = i > 0 ? Number(daColuna[i - 1].posicao) : Number(daColuna[i].posicao) - 1;
+    posicao = (antes + Number(daColuna[i].posicao)) / 2;
+  } else posicao = proximaPosicao(destino);
+  const anterior = { coluna: c.coluna, posicao: c.posicao };
+  Object.assign(c, { coluna: destino, posicao });
+  st.cartoes.sort((a, b) => a.posicao - b.posicao);
+  desenharQuadro();
+  try { ok(await sb.from("kanban_cartoes").update({ coluna: destino, posicao }).eq("id", c.id)); }
+  catch (er) { Object.assign(c, anterior); desenharQuadro(); alertaRapido("Não deu pra mover: " + (er.message || er)); }
+});
+function alertaRapido(t){ const p = document.createElement("div"); p.className = "faixa-teste"; p.style.cssText = "position:fixed;bottom:16px;left:16px;right:16px;top:auto;border-radius:10px;background:#FEE4E2;color:#B42318"; p.textContent = t; document.body.appendChild(p); setTimeout(() => p.remove(), 4000); }
+
+/* ===================== EVENTOS ===================== */
+document.addEventListener("click", async e => {
+  const n = e.target.closest("[data-novo]");
+  if (n) return abrirCartao({ coluna: n.dataset.novo, area: st.filtro || null });
+  const cart = e.target.closest(".cartao");
+  if (cart) return abrirCartao(st.cartoes.find(x => x.id === cart.dataset.id));
+  const fil = e.target.closest("[data-filtro]");
+  if (fil) { st.filtro = fil.dataset.filtro; gravar("kanban.filtro", st.filtro); return desenhar(); }
+  if (e.target.id === "fundo" || e.target.closest("#fechar")) return fecharModal();
+  if (e.target.closest("#atualizar")) return carregar();
+  if (e.target.closest("#sair")) { await sb.auth.signOut({ scope: "local" }); st.cartoes = []; telaLogin(); }
+});
+document.addEventListener("input", e => { if (e.target.id === "busca") { st.busca = e.target.value; desenharQuadro(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") fecharModal(); });
+
+sb.auth.getSession().then(({ data }) => data.session ? iniciar(data.session.user) : telaLogin());
+</script>
+</body>
+</html>

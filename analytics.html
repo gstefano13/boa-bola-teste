@@ -41,6 +41,7 @@ a{color:inherit}
 .secoes{list-style:none;display:flex;flex-direction:column;gap:2px}
 .secoes a{display:block;text-decoration:none;font-size:13.5px;color:#D6D6D6;padding:7px 10px;border-radius:8px}
 .secoes a:hover{background:#1F1F1F;color:#fff}
+.secoes a.on,.secoes a.on:hover{background:var(--lime);color:var(--ink)}
 .side .pe{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#BDBDBD}
 .side .pe b{color:#fff;font-weight:600;font-size:13px;display:block}
 .side .pe .btn-s{text-align:left;color:#D6D6D6;text-decoration:underline;text-underline-offset:3px}
@@ -295,7 +296,8 @@ function desenhar(){
   raiz.innerHTML = `
   <div class="app">
     <aside class="side">
-      <div class="brand">${LOGO}anotou<small>Analytics</small></div>
+      <div class="brand">${LOGO}anotou<small>Dev</small></div>
+      <nav><h6>Áreas</h6><ul class="secoes"><li><a href="analytics.html" class="on">Analytics</a></li><li><a href="kanban.html">Kanban</a></li></ul></nav>
       <div><h6>Período</h6>
         <div class="periodo">${[7, 30, 90].map(n => `<button data-dias="${n}" class="${st.dias === n ? "on" : ""}">${n} dias</button>`).join("")}</div>
       </div>
