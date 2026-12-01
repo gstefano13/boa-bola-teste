@@ -42,7 +42,12 @@ a{color:inherit}
 .side .pe b{color:#fff;font-weight:600;font-size:13px;display:block}
 .side .pe .btn-s{text-align:left;color:#D6D6D6;text-decoration:underline;text-underline-offset:3px}
 
-.main{padding:24px 32px 32px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.main{padding:24px 32px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;align-items:start}
+.painel{position:sticky;top:24px;display:flex;flex-direction:column;gap:24px}
+.painel h1{font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.painel p{font-size:13px;color:var(--ink-2);margin-top:8px;line-height:1.45}
+.painel .grupo{flex-direction:column;align-items:stretch;gap:8px}
+.painel .btn{width:100%}
 .cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .cab h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
 .cab p{font-size:13px;color:var(--ink-2);margin-top:4px;max-width:60ch;line-height:1.45}
@@ -55,7 +60,7 @@ a{color:inherit}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 .chips button{font-size:12.5px;padding:8px 12px;min-height:32px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
 .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.palco{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:32px;flex-wrap:wrap;padding:8px 0 16px}
+.palco{display:flex;justify-content:center;align-items:flex-start;gap:32px;flex-wrap:wrap;min-width:0}
 .aparelho{display:flex;flex-direction:column;align-items:center;gap:10px}
 .aparelho figcaption{font-size:12.5px;color:var(--ink-2)}
 .aparelho figcaption b{color:var(--ink);font-weight:600}
@@ -82,7 +87,8 @@ a{color:inherit}
   .secoes{flex-direction:row;overflow-x:auto;gap:4px}
   .secoes a{white-space:nowrap;background:#1F1F1F;min-height:44px}
   .side .pe{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
-  .main{padding:16px}
+  .main{padding:16px;grid-template-columns:minmax(0,1fr)}
+  .painel{position:static;order:-1}
 }
 </style>
 </head>
@@ -177,23 +183,20 @@ function desenhar(){
       </div>
     </aside>
     <main class="main">
-      <div class="cab">
+      <div class="palco" id="palco">${aparelhosVisiveis().map(moldura).join("")}</div>
+      <aside class="painel">
         <div><h1>App no celular</h1>
-          <p>O app de verdade, rodando no tamanho da tela de cada celular. Dá pra tocar, rolar e navegar com o mouse. Ele usa a conta que está logada no app neste navegador.</p></div>
-        <div class="acoes">
-          <button class="btn ghost" id="recarregar">Recarregar</button>
-          <button class="btn" id="janela">Abrir em janela de celular</button>
-        </div>
-      </div>
-      <div class="barra">
+          <p>O app de verdade no tamanho da tela de cada celular. Dá pra tocar, rolar e navegar com o mouse, usando a conta logada no app deste navegador.</p></div>
         <div class="grupo"><label>Aparelho</label>
-          <div class="chips">${APARELHOS.map(([id, nome]) => `<button data-aparelho="${id}" class="${!st.comparar && st.aparelho === id ? "on" : ""}">${nome}</button>`).join("")}
-            <button data-comparar class="${st.comparar ? "on" : ""}">Comparar 3 lado a lado</button></div></div>
+          <div class="chips">${APARELHOS.map(([id, nome]) => `<button data-aparelho="${id}" class="${!st.comparar && st.aparelho === id ? "on" : ""}">${nome}</button>`).join("")}</div>
+          <div class="chips"><button data-comparar class="${st.comparar ? "on" : ""}">Comparar 3 lado a lado</button></div></div>
         <div class="grupo"><label>Tamanho</label>
           <div class="chips"><button data-ajustar="1" class="${st.ajustar ? "on" : ""}">Caber na tela</button><button data-ajustar="0" class="${st.ajustar ? "" : "on"}">Tamanho real</button></div></div>
-      </div>
-      <p class="dica">Pra ver como um jogador vê: dentro do celular, abra uma pelada e toque em <b>👻 Ver como jogador</b>. Os acessos daqui não entram nos números do Analytics (dev e modo fantasma ficam fora da conta).</p>
-      <div class="palco" id="palco">${aparelhosVisiveis().map(moldura).join("")}</div>
+        <div class="grupo"><label>Ações</label>
+          <button class="btn ghost" id="recarregar">Recarregar o celular</button>
+          <button class="btn" id="janela">Abrir em janela de celular</button></div>
+        <p class="dica">Pra ver como um jogador vê: dentro do celular, abra uma pelada e toque em <b>👻 Ver como jogador</b>. Os acessos daqui não entram no Analytics.</p>
+      </aside>
     </main>
   </div>`;
   ajustarEscala();
@@ -202,7 +205,7 @@ function desenhar(){
 function ajustarEscala(){
   const palco = document.getElementById("palco"); if (!palco) return;
   const figs = [...palco.querySelectorAll(".aparelho")];
-  const alturaLivre = Math.max(320, innerHeight - palco.getBoundingClientRect().top - 24);
+  const alturaLivre = Math.max(360, innerHeight - Math.max(0, palco.getBoundingClientRect().top) - 16);
   const larguraLivre = palco.clientWidth;
   const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 32, -32);
   figs.forEach(f => {
