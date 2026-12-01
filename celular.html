@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anotou · Celular</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#0E0E0E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<style>
+/* Área do dev: o app dentro de um celular, pra conferir no computador como fica na tela pequena. */
+:root{
+  --bg:#F4F4F4; --card:#FFFFFF; --ink:#0E0E0E; --ink-2:#5C5C5C; --ink-3:#6B6B6B;
+  --line:#E6E6E6; --soft:#F6F6F6; --lime:#B5F23D; --lime-soft:#E9FBC5;
+  --mono:'Geist Mono',ui-monospace,monospace;
+  --r:12px; --shadow:0 1px 0 rgba(0,0,0,.03), 0 8px 24px -12px rgba(0,0,0,.08);
+  --side:232px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;overflow-x:hidden}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit}
+.faixa-teste{position:sticky;top:0;z-index:50;background:#F59E0B;color:#0E0E0E;text-align:center;font-size:12px;font-weight:600;padding:5px 12px}
+.side>*,.main>*{min-width:0}
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{min-width:0;background:var(--ink);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:21px;letter-spacing:-.04em}
+.brand svg{width:22px;height:22px}
+.brand small{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;background:var(--lime);color:var(--ink);border-radius:6px;padding:2px 6px;margin-left:2px}
+.side h6{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8C8C8C;margin-bottom:8px}
+.secoes{list-style:none;display:flex;flex-direction:column;gap:2px}
+.secoes a,.secoes button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;text-decoration:none;font-size:13.5px;color:#D6D6D6;padding:7px 10px;border-radius:8px}
+.secoes a:hover,.secoes button:hover{background:#1F1F1F;color:#fff}
+.secoes .on,.secoes .on:hover{background:var(--lime);color:var(--ink)}
+.secoes small{font-family:var(--mono);font-size:11px;opacity:.75}
+.side .pe{margin-top:auto;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#BDBDBD}
+.side .pe b{color:#fff;font-weight:600;font-size:13px;display:block}
+.side .pe .btn-s{text-align:left;color:#D6D6D6;text-decoration:underline;text-underline-offset:3px}
+
+.main{padding:24px 32px 32px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cab h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.cab p{font-size:13px;color:var(--ink-2);margin-top:4px;max-width:60ch;line-height:1.45}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;min-height:36px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.barra{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
+.barra label{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase}
+.grupo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{font-size:12.5px;padding:8px 12px;min-height:32px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.palco{flex:1;display:flex;justify-content:center;align-items:flex-start;gap:32px;flex-wrap:wrap;padding:8px 0 16px}
+.aparelho{display:flex;flex-direction:column;align-items:center;gap:10px}
+.aparelho figcaption{font-size:12.5px;color:var(--ink-2)}
+.aparelho figcaption b{color:var(--ink);font-weight:600}
+.escala{transform-origin:top left}
+.moldura{position:relative;background:#111;border-radius:54px;padding:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55),inset 0 0 0 2px #2A2A2A}
+.moldura.reto{border-radius:36px}
+.moldura .ilha{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000;z-index:2;pointer-events:none}
+.moldura.reto .ilha{display:none}
+.moldura iframe{display:block;border:0;border-radius:40px;background:#F4F4F4}
+.moldura.reto iframe{border-radius:24px}
+.dica{font-size:12.5px;color:var(--ink-2);background:var(--lime-soft);border-radius:10px;padding:10px 12px;line-height:1.45}
+.empty{font-size:13px;color:var(--ink-3);text-align:center;padding:28px 10px}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login form{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:28px;width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:24px;font-weight:600;letter-spacing:-.03em}
+.login label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500}
+.login input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--soft)}
+.login .btn{padding:12px;font-size:14px}
+.msg{font-size:13px;color:#B42318;min-height:1em}
+.note{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);align-content:start}
+  .side{position:static;height:auto;padding:16px;gap:14px}
+  .secoes{flex-direction:row;overflow-x:auto;gap:4px}
+  .secoes a{white-space:nowrap;background:#1F1F1F;min-height:44px}
+  .side .pe{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .main{padding:16px}
+}
+</style>
+</head>
+<body>
+<div id="raiz"><div class="empty" style="padding-top:40vh">Carregando…</div></div>
+<script>
+/* Mesmo esquema do app: anotoumeugol.com usa o banco oficial, qualquer outro endereço usa o de testes. */
+const BANCOS = {
+  oficial: { url: "https://rsqyxsjqdkgkcwexbkfi.supabase.co", key: "sb_publishable_VsGcdzuHKXG3cVMuBact2g_VnTJEFgB" },
+  teste: { url: "https://obhrxutnpgknvuqqlfvb.supabase.co", key: "sb_publishable_NcsSb-8kpIf0ZnUOxMMhKg_1ck11vdd" }
+};
+const OFICIAL = /(^|\.)anotoumeugol\.com$/.test(location.hostname);
+const { url, key } = OFICIAL ? BANCOS.oficial : BANCOS.teste;
+if (!OFICIAL) document.body.insertAdjacentHTML("afterbegin", `<div class="faixa-teste">Ambiente de testes · banco de testes</div>`);
+// mesma sessão do Analytics e do Kanban (área do dev). O celular mostra o app com a conta logada no app deste navegador.
+const sb = supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "anotou-analytics" } });
+const raiz = document.getElementById("raiz");
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ler = k => { try { return localStorage.getItem("anotou." + k); } catch { return null; } };
+const gravar = (k, v) => { try { localStorage.setItem("anotou." + k, v); } catch {} };
+const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#B5F23D"/><path fill="#0E0E0E" d="M11.1 17.085C10.44 17.085 9.858 16.971 9.354 16.743C8.862 16.503 8.478 16.179 8.202 15.771C7.926 15.351 7.788 14.859 7.788 14.295C7.788 13.767 7.902 13.293 8.13 12.873C8.37 12.453 8.736 12.099 9.228 11.811C9.72 11.523 10.338 11.319 11.082 11.199L14.466 10.641V12.243L11.478 12.765C10.938 12.861 10.542 13.035 10.29 13.287C10.038 13.527 9.912 13.839 9.912 14.223C9.912 14.595 10.05 14.901 10.326 15.141C10.614 15.369 10.98 15.483 11.424 15.483C11.976 15.483 12.456 15.363 12.864 15.123C13.284 14.883 13.608 14.565 13.836 14.169C14.064 13.761 14.178 13.311 14.178 12.819V10.317C14.178 9.837 13.998 9.447 13.638 9.147C13.29 8.835 12.822 8.679 12.234 8.679C11.694 8.679 11.22 8.823 10.812 9.111C10.416 9.387 10.122 9.747 9.93 10.191L8.238 9.345C8.418 8.865 8.712 8.445 9.12 8.085C9.528 7.713 10.002 7.425 10.542 7.221C11.094 7.017 11.676 6.915 12.288 6.915C13.056 6.915 13.734 7.059 14.322 7.347C14.922 7.635 15.384 8.037 15.708 8.553C16.044 9.057 16.212 9.645 16.212 10.317V16.869H14.268V15.105L14.682 15.159C14.454 15.555 14.16 15.897 13.8 16.185C13.452 16.473 13.05 16.695 12.594 16.851C12.15 17.007 11.652 17.085 11.1 17.085Z"/></svg>`;
+
+const AREAS = [["analytics.html", "Analytics"], ["kanban.html", "Kanban"], ["celular.html", "Celular"]];
+// tamanhos de tela (em pontos CSS) dos celulares mais comuns
+const APARELHOS = [
+  ["iphone15", "iPhone 15", 393, 852, false], ["iphonese", "iPhone SE", 375, 667, true],
+  ["promax", "iPhone Pro Max", 430, 932, false], ["android", "Android", 412, 915, true]
+];
+const TELAS = [["", "Início"], ["jogadores", "Jogadores"], ["rankings", "Rankings"], ["pelada", "Pelada"], ["times", "Times"],
+  ["cartola", "Cartola"], ["mercado", "Mercado"], ["liga", "Liga"]];
+const st = { user: null, nome: "", aparelho: ler("cel.aparelho") || "iphone15", tela: ler("cel.tela") || "", comparar: ler("cel.comparar") === "1", ajustar: ler("cel.ajustar") !== "0" };
+
+/* ===================== ENTRADA (só dev) ===================== */
+function telaLogin(msg = ""){
+  raiz.innerHTML = `
+    <div class="login"><form id="fLogin">
+      <div class="brand" style="color:var(--ink)">${LOGO}anotou<small>Celular</small></div>
+      <h1>Entrar como dev</h1>
+      <p class="note" style="margin-top:-6px">Só conta de dev abre esta página. O login aqui é o mesmo do Analytics e do Kanban.</p>
+      <label>E-mail<input name="email" type="email" autocomplete="email" value="${esc(ler("email") || "")}" required></label>
+      <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+      <button class="btn">Entrar</button>
+      <p class="msg" id="msg">${esc(msg)}</p>
+    </form></div>`;
+  document.getElementById("fLogin").addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = new FormData(e.target);
+    document.getElementById("msg").textContent = "Entrando…";
+    const r = await sb.auth.signInWithPassword({ email: d.get("email"), password: d.get("senha") });
+    if (r.error) { document.getElementById("msg").textContent = r.error.message === "Invalid login credentials" ? "E-mail ou senha incorretos." : r.error.message; return; }
+    gravar("email", d.get("email"));
+    iniciar(r.data.user);
+  });
+}
+async function iniciar(user){
+  st.user = user;
+  try {
+    const [devs, perfil] = await Promise.all([
+      sb.from("devs").select("jogador_id").eq("jogador_id", user.id).then(ok),
+      sb.from("jogadores").select("nome, apelido").eq("id", user.id).maybeSingle().then(ok)
+    ]);
+    if (!devs.length) { await sb.auth.signOut({ scope: "local" }); return telaLogin("Essa conta não é de dev. Esta área é só pros devs."); }
+    st.nome = (perfil && (perfil.apelido || perfil.nome)) || user.email;
+  } catch (e) { return telaLogin(e.message || String(e)); }
+  desenhar();
+}
+
+/* ===================== PÁGINA ===================== */
+const endereco = () => `./${st.tela ? "#" + st.tela : ""}`;
+const aparelhosVisiveis = () => st.comparar ? APARELHOS.filter(a => a[0] !== "promax") : APARELHOS.filter(a => a[0] === st.aparelho);
+function moldura([id, nome, w, h, reto]){
+  return `<figure class="aparelho" data-ap="${id}">
+    <div class="escala" style="width:${w + 28}px;height:${h + 28}px">
+      <div class="moldura${reto ? " reto" : ""}"><div class="ilha"></div>
+        <iframe title="App no ${esc(nome)}" src="${endereco()}" width="${w}" height="${h}" data-tela></iframe></div>
+    </div>
+    <figcaption><b>${esc(nome)}</b> · ${w}×${h}</figcaption>
+  </figure>`;
+}
+function desenhar(){
+  raiz.innerHTML = `
+  <div class="app">
+    <aside class="side">
+      <div class="brand">${LOGO}anotou<small>Dev</small></div>
+      <nav><h6>Áreas</h6><ul class="secoes">${AREAS.map(([h, r]) => `<li><a href="${h}" class="${h === "celular.html" ? "on" : ""}">${r}</a></li>`).join("")}</ul></nav>
+      <nav><h6>Ir para a tela</h6><ul class="secoes">${TELAS.map(([h, r]) => `<li><button data-tela-ir="${h}" class="${st.tela === h ? "on" : ""}">${r}</button></li>`).join("")}</ul></nav>
+      <div class="pe">
+        <div><b>${esc(st.nome)}</b>Dev</div>
+        <a class="btn-s" href="./">Abrir o app</a>
+        <button class="btn-s" id="sair">Sair</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="cab">
+        <div><h1>App no celular</h1>
+          <p>O app de verdade, rodando no tamanho da tela de cada celular. Dá pra tocar, rolar e navegar com o mouse. Ele usa a conta que está logada no app neste navegador.</p></div>
+        <div class="acoes">
+          <button class="btn ghost" id="recarregar">Recarregar</button>
+          <button class="btn" id="janela">Abrir em janela de celular</button>
+        </div>
+      </div>
+      <div class="barra">
+        <div class="grupo"><label>Aparelho</label>
+          <div class="chips">${APARELHOS.map(([id, nome]) => `<button data-aparelho="${id}" class="${!st.comparar && st.aparelho === id ? "on" : ""}">${nome}</button>`).join("")}
+            <button data-comparar class="${st.comparar ? "on" : ""}">Comparar 3 lado a lado</button></div></div>
+        <div class="grupo"><label>Tamanho</label>
+          <div class="chips"><button data-ajustar="1" class="${st.ajustar ? "on" : ""}">Caber na tela</button><button data-ajustar="0" class="${st.ajustar ? "" : "on"}">Tamanho real</button></div></div>
+      </div>
+      <p class="dica">Pra ver como um jogador vê: dentro do celular, abra uma pelada e toque em <b>👻 Ver como jogador</b>. Os acessos daqui não entram nos números do Analytics (dev e modo fantasma ficam fora da conta).</p>
+      <div class="palco" id="palco">${aparelhosVisiveis().map(moldura).join("")}</div>
+    </main>
+  </div>`;
+  ajustarEscala();
+}
+// encolhe o celular pra caber na altura da janela, sem distorcer
+function ajustarEscala(){
+  const palco = document.getElementById("palco"); if (!palco) return;
+  const figs = [...palco.querySelectorAll(".aparelho")];
+  const alturaLivre = Math.max(320, innerHeight - palco.getBoundingClientRect().top - 24);
+  const larguraLivre = palco.clientWidth;
+  const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 32, -32);
+  figs.forEach(f => {
+    const esc_ = f.querySelector(".escala"), w = parseFloat(esc_.style.width), h = parseFloat(esc_.style.height);
+    let k = 1;
+    if (st.ajustar) k = Math.min(1, (alturaLivre - 30) / h, larguraLivre / Math.max(w, totalW));
+    esc_.style.transform = `scale(${k})`;
+    f.style.width = `${w * k}px`; f.style.height = `${h * k + 28}px`;
+  });
+}
+function irPara(tela){
+  st.tela = tela; gravar("cel.tela", tela);
+  document.querySelectorAll("iframe[data-tela]").forEach(fr => {
+    try { fr.contentWindow.location.hash = tela; if (!tela) fr.contentWindow.location.hash = "inicio"; } catch { fr.src = endereco(); }
+  });
+  document.querySelectorAll("[data-tela-ir]").forEach(b => b.classList.toggle("on", b.dataset.telaIr === tela));
+}
+
+/* ===================== EVENTOS ===================== */
+document.addEventListener("click", async e => {
+  const ap = e.target.closest("[data-aparelho]");
+  if (ap) { st.aparelho = ap.dataset.aparelho; st.comparar = false; gravar("cel.aparelho", st.aparelho); gravar("cel.comparar", "0"); return desenhar(); }
+  if (e.target.closest("[data-comparar]")) { st.comparar = !st.comparar; gravar("cel.comparar", st.comparar ? "1" : "0"); return desenhar(); }
+  const aj = e.target.closest("[data-ajustar]");
+  if (aj) { st.ajustar = aj.dataset.ajustar === "1"; gravar("cel.ajustar", st.ajustar ? "1" : "0"); return desenhar(); }
+  const ir = e.target.closest("[data-tela-ir]");
+  if (ir) return irPara(ir.dataset.telaIr);
+  if (e.target.closest("#recarregar")) { document.querySelectorAll("iframe[data-tela]").forEach(fr => { try { fr.contentWindow.location.reload(); } catch { fr.src = fr.src; } }); return; }
+  if (e.target.closest("#janela")) {
+    const a = APARELHOS.find(x => x[0] === st.aparelho) || APARELHOS[0];
+    window.open(endereco(), "anotou-celular", `popup,width=${a[2]},height=${a[3]}`);
+    return;
+  }
+  if (e.target.closest("#sair")) { await sb.auth.signOut({ scope: "local" }); telaLogin(); }
+});
+addEventListener("resize", () => ajustarEscala());
+
+sb.auth.getSession().then(({ data }) => data.session ? iniciar(data.session.user) : telaLogin());
+</script>
+</body>
+</html>
