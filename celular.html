@@ -216,8 +216,9 @@ function ajustarEscala(){
   const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 40, -40);
   figs.forEach(f => {
     const esc_ = f.querySelector(".escala"), w = parseFloat(esc_.style.width), h = parseFloat(esc_.style.height);
-    let k = 1;
-    if (st.ajustar) k = Math.min(1, (alturaLivre - 30) / h, larguraLivre / Math.max(w, totalW));
+    // mesma escala pra todos: assim o tamanho relativo entre os aparelhos é o real
+    const maiorH = Math.max(...figs.map(g => parseFloat(g.querySelector(".escala").style.height)));
+    const k = st.ajustar ? Math.min(1, (alturaLivre - 30) / maiorH, larguraLivre / totalW) : 1;
     esc_.style.transform = `scale(${k})`;
     f.style.width = `${w * k}px`; esc_.style.marginBottom = `${h * k - h}px`;
   });
