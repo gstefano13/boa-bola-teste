@@ -42,25 +42,31 @@ a{color:inherit}
 .side .pe b{color:#fff;font-weight:600;font-size:13px;display:block}
 .side .pe .btn-s{text-align:left;color:#D6D6D6;text-decoration:underline;text-underline-offset:3px}
 
-.main{padding:24px 32px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:32px;align-items:start}
-.painel{position:sticky;top:24px;display:flex;flex-direction:column;gap:24px}
-.painel h1{font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
-.painel p{font-size:13px;color:var(--ink-2);margin-top:8px;line-height:1.45}
-.painel .grupo{flex-direction:column;align-items:stretch;gap:8px}
-.painel .btn{width:100%}
-.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.cab h1{font-size:28px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
-.cab p{font-size:13px;color:var(--ink-2);margin-top:4px;max-width:60ch;line-height:1.45}
-.acoes{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;min-height:36px}
-.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
-.barra{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 16px}
-.barra label{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.04em;text-transform:uppercase}
-.grupo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chips{display:flex;gap:4px;flex-wrap:wrap}
-.chips button{font-size:12.5px;padding:8px 12px;min-height:32px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink-2)}
+.main{padding:24px 32px;min-width:0;display:flex;flex-direction:column;gap:16px;min-height:calc(100vh - 26px)}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.topo h1{font-size:24px;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.topo p{font-size:13px;color:var(--ink-2);margin-top:4px}
+.controles{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;padding:9px 14px;border-radius:999px;min-height:40px}
+.seg{display:inline-flex;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:4px;gap:2px}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);min-height:40px;line-height:1.15}
+.seg button small{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);font-weight:400}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button.on small{color:#BDBDBD}
+.icone{width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--ink)}
+.icone svg{width:18px;height:18px}
+.icone:hover,.icone.on{background:var(--ink);color:#fff}
+.palco{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px 24px 16px;border-radius:20px;
+  background:radial-gradient(ellipse at 50% 35%,#FFFFFF 0,#EDEDED 75%);box-shadow:inset 0 0 0 1px var(--line)}
+.telas{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.telas > span{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;margin-right:4px}
+.chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.chips button{font-size:12.5px;padding:8px 12px;min-height:32px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink-2)}
+.chips button:hover{color:var(--ink);border-color:#CFCFCF}
 .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.palco{display:flex;justify-content:center;align-items:flex-start;gap:32px;flex-wrap:wrap;min-width:0}
+.aparelhos{display:flex;justify-content:center;align-items:flex-start;gap:40px;min-width:0;width:100%}
+.rodape-palco{font-size:12.5px;color:var(--ink-2);text-align:center;line-height:1.45;max-width:64ch}
 .aparelho{display:flex;flex-direction:column;align-items:center;gap:10px}
 .aparelho figcaption{font-size:12.5px;color:var(--ink-2)}
 .aparelho figcaption b{color:var(--ink);font-weight:600}
@@ -71,7 +77,6 @@ a{color:inherit}
 .moldura.reto .ilha{display:none}
 .moldura iframe{display:block;border:0;border-radius:40px;background:#F4F4F4}
 .moldura.reto iframe{border-radius:24px}
-.dica{font-size:12.5px;color:var(--ink-2);background:var(--lime-soft);border-radius:10px;padding:10px 12px;line-height:1.45}
 .empty{font-size:13px;color:var(--ink-3);text-align:center;padding:28px 10px}
 .login{min-height:100vh;display:grid;place-items:center;padding:16px}
 .login form{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:28px;width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
@@ -87,8 +92,9 @@ a{color:inherit}
   .secoes{flex-direction:row;overflow-x:auto;gap:4px}
   .secoes a{white-space:nowrap;background:#1F1F1F;min-height:44px}
   .side .pe{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center}
-  .main{padding:16px;grid-template-columns:minmax(0,1fr)}
-  .painel{position:static;order:-1}
+  .main{padding:16px;min-height:0}
+  .palco{padding:16px 8px}
+  .seg{flex-wrap:wrap;border-radius:16px}
 }
 </style>
 </head>
@@ -175,7 +181,6 @@ function desenhar(){
     <aside class="side">
       <div class="brand">${LOGO}anotou<small>Dev</small></div>
       <nav><h6>Áreas</h6><ul class="secoes">${AREAS.map(([h, r]) => `<li><a href="${h}" class="${h === "celular.html" ? "on" : ""}">${r}</a></li>`).join("")}</ul></nav>
-      <nav><h6>Ir para a tela</h6><ul class="secoes">${TELAS.map(([h, r]) => `<li><button data-tela-ir="${h}" class="${st.tela === h ? "on" : ""}">${r}</button></li>`).join("")}</ul></nav>
       <div class="pe">
         <div><b>${esc(st.nome)}</b>Dev</div>
         <a class="btn-s" href="./">Abrir o app</a>
@@ -183,20 +188,21 @@ function desenhar(){
       </div>
     </aside>
     <main class="main">
-      <div class="palco" id="palco">${aparelhosVisiveis().map(moldura).join("")}</div>
-      <aside class="painel">
-        <div><h1>App no celular</h1>
-          <p>O app de verdade no tamanho da tela de cada celular. Dá pra tocar, rolar e navegar com o mouse, usando a conta logada no app deste navegador.</p></div>
-        <div class="grupo"><label>Aparelho</label>
-          <div class="chips">${APARELHOS.map(([id, nome]) => `<button data-aparelho="${id}" class="${!st.comparar && st.aparelho === id ? "on" : ""}">${nome}</button>`).join("")}</div>
-          <div class="chips"><button data-comparar class="${st.comparar ? "on" : ""}">Comparar 3 lado a lado</button></div></div>
-        <div class="grupo"><label>Tamanho</label>
-          <div class="chips"><button data-ajustar="1" class="${st.ajustar ? "on" : ""}">Caber na tela</button><button data-ajustar="0" class="${st.ajustar ? "" : "on"}">Tamanho real</button></div></div>
-        <div class="grupo"><label>Ações</label>
-          <button class="btn ghost" id="recarregar">Recarregar o celular</button>
-          <button class="btn" id="janela">Abrir em janela de celular</button></div>
-        <p class="dica">Pra ver como um jogador vê: dentro do celular, abra uma pelada e toque em <b>👻 Ver como jogador</b>. Os acessos daqui não entram no Analytics.</p>
-      </aside>
+      <div class="topo">
+        <div><h1>App no celular</h1><p>O app de verdade no tamanho da tela de cada aparelho. Dá pra tocar, rolar e navegar com o mouse.</p></div>
+        <div class="controles">
+          <div class="seg" role="group" aria-label="Aparelho">${APARELHOS.map(([id, nome, w, h]) => `<button data-aparelho="${id}" class="${!st.comparar && st.aparelho === id ? "on" : ""}" aria-pressed="${!st.comparar && st.aparelho === id}">${nome}<small>${w}×${h}</small></button>`).join("")}
+            <button data-comparar class="${st.comparar ? "on" : ""}" aria-pressed="${st.comparar}">Comparar<small>3 lado a lado</small></button></div>
+          <button class="icone ${st.ajustar ? "" : "on"}" data-ajustar="${st.ajustar ? "0" : "1"}" title="${st.ajustar ? "Ver no tamanho real" : "Encolher pra caber na tela"}" aria-label="${st.ajustar ? "Ver no tamanho real" : "Encolher pra caber na tela"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>
+          <button class="icone" id="recarregar" title="Recarregar o celular" aria-label="Recarregar o celular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+          <button class="btn" id="janela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="16" height="16"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>Abrir em janela</button>
+        </div>
+      </div>
+      <section class="palco" aria-label="Pré-visualização">
+        <div class="telas"><span>Ir para</span><div class="chips">${TELAS.map(([h, r]) => `<button data-tela-ir="${h}" class="${st.tela === h ? "on" : ""}">${r}</button>`).join("")}</div></div>
+        <div class="aparelhos" id="palco">${aparelhosVisiveis().map(moldura).join("")}</div>
+        <p class="rodape-palco">Usa a conta logada no app deste navegador. Pra ver como um jogador vê, abra uma pelada dentro do celular e toque em <b>👻 Ver como jogador</b>. Os acessos daqui não entram no Analytics.</p>
+      </section>
     </main>
   </div>`;
   ajustarEscala();
@@ -205,9 +211,9 @@ function desenhar(){
 function ajustarEscala(){
   const palco = document.getElementById("palco"); if (!palco) return;
   const figs = [...palco.querySelectorAll(".aparelho")];
-  const alturaLivre = Math.max(360, innerHeight - Math.max(0, palco.getBoundingClientRect().top) - 16);
+  const alturaLivre = Math.max(360, innerHeight - Math.max(0, palco.getBoundingClientRect().top) - 96);
   const larguraLivre = palco.clientWidth;
-  const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 32, -32);
+  const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 40, -40);
   figs.forEach(f => {
     const esc_ = f.querySelector(".escala"), w = parseFloat(esc_.style.width), h = parseFloat(esc_.style.height);
     let k = 1;
