@@ -67,8 +67,8 @@ a{color:inherit}
 .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .aparelhos{display:flex;justify-content:center;align-items:flex-start;gap:40px;min-width:0;width:100%}
 .rodape-palco{font-size:12.5px;color:var(--ink-2);text-align:center;line-height:1.45;max-width:64ch}
-.aparelho{display:flex;flex-direction:column;align-items:center;gap:10px}
-.aparelho figcaption{font-size:12.5px;color:var(--ink-2)}
+.aparelho{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:none}
+.aparelho figcaption{font-size:12.5px;color:var(--ink-2);align-self:stretch;text-align:center;white-space:nowrap}
 .aparelho figcaption b{color:var(--ink);font-weight:600}
 .escala{transform-origin:top left}
 .moldura{position:relative;background:#111;border-radius:54px;padding:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55),inset 0 0 0 2px #2A2A2A}
@@ -211,7 +211,7 @@ function desenhar(){
 function ajustarEscala(){
   const palco = document.getElementById("palco"); if (!palco) return;
   const figs = [...palco.querySelectorAll(".aparelho")];
-  const alturaLivre = Math.max(360, innerHeight - Math.max(0, palco.getBoundingClientRect().top) - 96);
+  const alturaLivre = Math.max(300, innerHeight - Math.max(0, palco.getBoundingClientRect().top) - 96);
   const larguraLivre = palco.clientWidth;
   const totalW = figs.reduce((s, f) => s + Number(f.querySelector(".escala").style.width.replace("px", "")) + 40, -40);
   figs.forEach(f => {
@@ -219,7 +219,7 @@ function ajustarEscala(){
     let k = 1;
     if (st.ajustar) k = Math.min(1, (alturaLivre - 30) / h, larguraLivre / Math.max(w, totalW));
     esc_.style.transform = `scale(${k})`;
-    f.style.width = `${w * k}px`; f.style.height = `${h * k + 28}px`;
+    f.style.width = `${w * k}px`; esc_.style.marginBottom = `${h * k - h}px`;
   });
 }
 function irPara(tela){
