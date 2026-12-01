@@ -1454,50 +1454,105 @@ function cardDestaque(){
     </section>`;
 }
 
-// desenha a carta 1080×1920 (Stories). Conteúdo entre y=250 e y=1580: fora das áreas que o Instagram cobre.
+// desenha a carta 1080×1920 (Stories) no estilo carta de jogador colecionável.
+// Conteúdo entre y=250 e y=1580: fora das áreas que o Instagram cobre no Stories.
+const SIGLA_SCOUT = { G: "GOL", A: "AST", SG: "SG", V: "VIT", DS: "DES", FT: "TRV", FD: "FD", FF: "FF", FS: "FS" };
 async function cartaDestaque(d){
-  try { await Promise.all(["700 160px 'Plus Jakarta Sans'", "500 44px 'Plus Jakarta Sans'", "600 40px 'Plus Jakarta Sans'", "700 240px 'Plus Jakarta Sans'"].map(f => document.fonts.load(f))); } catch {}
-  const W = 1080, H = 1920, M = 96, cv = document.createElement("canvas");
+  try { await Promise.all(["700 160px 'Plus Jakarta Sans'", "600 40px 'Plus Jakarta Sans'", "500 40px 'Plus Jakarta Sans'"].map(f => document.fonts.load(f))); } catch {}
+  const W = 1080, H = 1920, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
-  const c = cv.getContext("2d"), SANS = "'Plus Jakarta Sans', system-ui, sans-serif", MONO = "'Geist Mono', ui-monospace, monospace";
+  const c = cv.getContext("2d"), SANS = "'Plus Jakarta Sans', system-ui, sans-serif";
   if (!c.roundRect) c.roundRect = (x, y, w, h) => c.rect(x, y, w, h);   // iOS antigo: cantos retos
-  const LIME = "#B5F23D", INK = "#0E0E0E", CINZA = "#BDBDBD";
-  c.fillStyle = INK; c.fillRect(0, 0, W, H);
-  const brilho = c.createRadialGradient(W - 120, 420, 0, W - 120, 420, 620);
-  brilho.addColorStop(0, "rgba(181,242,61,.30)"); brilho.addColorStop(1, "rgba(181,242,61,0)");
-  c.fillStyle = brilho; c.fillRect(0, 0, W, H);
+  const LIME = "#B5F23D", INK = "#0E0E0E";
   const texto = (t, x, y, fonte, cor, alinhar = "left") => { c.font = fonte; c.fillStyle = cor; c.textAlign = alinhar; c.textBaseline = "alphabetic"; c.fillText(t, x, y); };
-  const caber = (t, fonte, tam, max) => { let n = tam; do { c.font = fonte.replace("{t}", n); n -= 4; } while (c.measureText(t).width > max && n > 40); return c.font; };
-  // marca
-  c.fillStyle = LIME; c.beginPath(); c.arc(M + 28, 278, 28, 0, Math.PI * 2); c.fill();
-  texto("a", M + 28, 292, `700 40px ${SANS}`, INK, "center");
-  texto("anotou", M + 72, 294, `700 44px ${SANS}`, "#FFFFFF");
-  texto(app.pelada ? app.pelada.nome : "", W - M, 292, `500 32px ${SANS}`, CINZA, "right");
-  // selo
-  const selo = `DESTAQUE DA RODADA ${d.rodada.numero}`;
-  c.font = `700 30px ${SANS}`; const ws = c.measureText(selo).width + 56;
-  c.fillStyle = LIME; c.beginPath(); c.roundRect(M, 400, ws, 64, 32); c.fill();
-  texto(selo, M + 28, 443, `700 30px ${SANS}`, INK);
-  // nome
-  const nomeGrande = d.apelido.toUpperCase();
-  c.font = caber(nomeGrande, `700 {t}px ${SANS}`, 170, W - 2 * M); c.fillStyle = "#FFFFFF"; c.textAlign = "left"; c.fillText(nomeGrande, M, 640);
-  const sub = [d.nome && d.nome !== d.apelido ? d.nome : "", POS_CARTA[d.posicao] || ""].filter(Boolean).join(" · ");
-  texto(sub, M, 712, `500 44px ${SANS}`, CINZA);
-  // pontos
-  texto(pts(d.pontos), M - 8, 948, `700 240px ${SANS}`, LIME);
-  texto("pontos no Cartola da pelada", M, 1032, `600 40px ${SANS}`, "#FFFFFF");
-  // estatísticas: até 4, em grade 2×2
-  const lista = d.scouts.slice(0, 4), cw = (W - 2 * M - 24) / 2, ch = 152;
-  lista.forEach((s, i) => {
-    const x = M + (i % 2) * (cw + 24), y = 1096 + Math.floor(i / 2) * (ch + 24);
-    c.fillStyle = "#1C1C1C"; c.beginPath(); c.roundRect(x, y, cw, ch, 28); c.fill();
-    texto(String(s.qtd), x + 32, y + 80, `700 64px ${SANS}`, "#FFFFFF");
-    c.font = caber(s.rotulo, `500 {t}px ${SANS}`, 32, cw - 64); c.fillStyle = CINZA; c.textAlign = "left"; c.fillText(s.rotulo, x + 32, y + 124);
-  });
-  // valorização
+  const caber = (t, peso, tam, max) => { let n = tam; do { c.font = `${peso} ${n}px ${SANS}`; n -= 4; } while (c.measureText(t).width > max && n > 36); return c.font; };
+
+  // ---------- fundo: escuro, luz forte atrás da carta, raios e faíscas ----------
+  c.fillStyle = INK; c.fillRect(0, 0, W, H);
+  const luz = c.createRadialGradient(W / 2, 1000, 40, W / 2, 1000, 760);
+  luz.addColorStop(0, "rgba(181,242,61,.55)"); luz.addColorStop(.45, "rgba(181,242,61,.16)"); luz.addColorStop(1, "rgba(181,242,61,0)");
+  c.fillStyle = luz; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(W / 2, 1000);
+  for (let i = 0; i < 18; i++) {   // raios saindo de trás da carta
+    c.rotate(Math.PI / 9);
+    const g = c.createLinearGradient(0, 0, 0, -1100);
+    g.addColorStop(0, "rgba(181,242,61,.14)"); g.addColorStop(1, "rgba(181,242,61,0)");
+    c.fillStyle = g; c.beginPath(); c.moveTo(-26, 0); c.lineTo(26, 0); c.lineTo(90, -1100); c.lineTo(-90, -1100); c.closePath(); c.fill();
+  }
+  c.restore();
+  let semente = d.pontos * 97 + d.rodada.numero;   // faíscas sempre no mesmo lugar pra mesma carta
+  const rnd = () => (semente = (semente * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 46; i++) {
+    const x = rnd() * W, y = 300 + rnd() * 1300, r = 2 + rnd() * 5;
+    c.fillStyle = `rgba(${rnd() > .5 ? "181,242,61" : "255,255,255"},${.25 + rnd() * .5})`;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  }
+
+  // ---------- topo: marca e título ----------
+  c.fillStyle = LIME; c.beginPath(); c.arc(W / 2 - 92, 272, 24, 0, Math.PI * 2); c.fill();
+  texto("a", W / 2 - 92, 284, `700 34px ${SANS}`, INK, "center");
+  texto("anotou", W / 2 - 58, 286, `700 38px ${SANS}`, "#FFFFFF");
+  c.save(); c.shadowColor = "rgba(181,242,61,.55)"; c.shadowBlur = 40;
+  texto("DESTAQUE", W / 2, 432, `700 132px ${SANS}`, LIME, "center"); c.restore();
+  const sub = `DA RODADA ${d.rodada.numero}${app.pelada ? " · " + app.pelada.nome.toUpperCase() : ""}`;
+  c.font = caber(sub, 600, 40, W - 192); c.fillStyle = "#FFFFFF"; c.textAlign = "center"; c.fillText(sub, W / 2, 496);
+
+  // ---------- a carta (escudo) ----------
+  const cw = 720, ch = 960, x0 = (W - cw) / 2, y0 = 556, x1 = x0 + cw, y1 = y0 + ch, R = 56, BICO = 150;
+  const escudo = (ins = 0) => {
+    c.beginPath();
+    c.moveTo(x0 + ins + R, y0 + ins);
+    c.lineTo(x1 - ins - R, y0 + ins); c.quadraticCurveTo(x1 - ins, y0 + ins, x1 - ins, y0 + ins + R);
+    c.lineTo(x1 - ins, y1 - BICO - ins * .4);
+    c.quadraticCurveTo(x1 - ins, y1 - BICO * .55, W / 2 + 40, y1 - ins * 1.2 - 14);
+    c.quadraticCurveTo(W / 2, y1 - ins * 1.2, W / 2 - 40, y1 - ins * 1.2 - 14);
+    c.quadraticCurveTo(x0 + ins, y1 - BICO * .55, x0 + ins, y1 - BICO - ins * .4);
+    c.lineTo(x0 + ins, y0 + ins + R); c.quadraticCurveTo(x0 + ins, y0 + ins, x0 + ins + R, y0 + ins);
+    c.closePath();
+  };
+  c.save(); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 60; c.shadowOffsetY = 24;
+  const metal = c.createLinearGradient(x0, y0, x1, y1);
+  metal.addColorStop(0, "#F4FFC4"); metal.addColorStop(.35, "#C9F75E"); metal.addColorStop(.6, LIME); metal.addColorStop(1, "#86BD2A");
+  escudo(); c.fillStyle = metal; c.fill(); c.restore();
+  c.save(); escudo(); c.clip();
+  // brilho diagonal e textura de linhas finas
+  const brilho = c.createLinearGradient(x0, y0 + 120, x0 + 420, y0 - 120);
+  brilho.addColorStop(0, "rgba(255,255,255,0)"); brilho.addColorStop(.5, "rgba(255,255,255,.55)"); brilho.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = brilho; c.beginPath(); c.moveTo(x0 - 100, y0 + 520); c.lineTo(x0 + 560, y0 - 140); c.lineTo(x0 + 700, y0 - 140); c.lineTo(x0 + 40, y0 + 520); c.fill();
+  c.strokeStyle = "rgba(14,14,14,.05)"; c.lineWidth = 2;
+  for (let i = -ch; i < cw; i += 22) { c.beginPath(); c.moveTo(x0 + i, y1); c.lineTo(x0 + i + ch, y0); c.stroke(); }
+  // silhueta do jogador
+  c.fillStyle = "rgba(14,14,14,.16)";
+  c.beginPath(); c.arc(x0 + 470, y0 + 190, 92, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(x0 + 470, y0 + 470, 210, 190, 0, Math.PI, 0); c.fill();
+  c.restore();
+  // bordas: fina escura por dentro, clara por fora
+  escudo(18); c.strokeStyle = "rgba(14,14,14,.35)"; c.lineWidth = 4; c.stroke();
+  escudo(); c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 3; c.stroke();
+
+  // nota (pontos) e posição, canto de cima
+  const nota = Number.isInteger(d.pontos) ? String(d.pontos) : pts(d.pontos);
+  c.font = caber(nota, 700, 170, 250); c.fillStyle = INK; c.textAlign = "center"; c.fillText(nota, x0 + 160, y0 + 200);
+  texto("PONTOS", x0 + 160, y0 + 246, `700 28px ${SANS}`, "rgba(14,14,14,.75)", "center");
+  c.fillStyle = INK; c.fillRect(x0 + 120, y0 + 272, 80, 4);
+  texto(d.posicao || "", x0 + 160, y0 + 340, `700 56px ${SANS}`, INK, "center");
+  // faixa do nome
+  c.fillStyle = INK; c.fillRect(x0 + 18, y0 + 452, cw - 36, 132);
+  c.font = caber(d.apelido.toUpperCase(), 700, 96, cw - 120); c.fillStyle = LIME; c.textAlign = "center"; c.fillText(d.apelido.toUpperCase(), W / 2, y0 + 552);
+  // atributos: até 4 scouts + valorização, em 2 colunas
   const dif = d.precoDepois - d.precoAntes;
-  if (dif) texto(`Valorizou C$ ${cs(Math.abs(dif))}${dif < 0 ? " (caiu)" : ""} · agora vale C$ ${cs(d.precoDepois)}`, M, lista.length > 2 ? 1472 : 1296, `500 32px ${SANS}`, CINZA);
-  texto("anotoumeugol.com", M, 1548, `600 32px ${SANS}`, "#9A9A9A");
+  const attrs = d.scouts.slice(0, 4).map(s => [String(s.qtd), SIGLA_SCOUT[s.codigo] || s.codigo]);
+  if (dif) attrs.push([`${dif > 0 ? "+" : "−"}${cs(Math.abs(dif)).replace(",00", "")}`, "C$"]);
+  const valX = [W / 2 - 150, W / 2 + 130], linY = [y0 + 680, y0 + 770, y0 + 860];
+  attrs.slice(0, 6).forEach(([v, s], i) => {
+    const x = valX[i % 2], y = linY[Math.floor(i / 2)];
+    texto(v, x, y, `700 64px ${SANS}`, INK, "right");
+    texto(s, x + 18, y, `600 44px ${SANS}`, "rgba(14,14,14,.8)");
+  });
+  c.fillStyle = "rgba(14,14,14,.3)"; c.fillRect(W / 2 - 1.5, y0 + 624, 3, Math.ceil(Math.min(attrs.length, 6) / 2) * 90 - 20);
+
+  // ---------- rodapé ----------
+  texto("anotoumeugol.com", W / 2, 1574, `600 30px ${SANS}`, "#BDBDBD", "center");
   return await new Promise(res => cv.toBlob(res, "image/png"));
 }
 async function abrirCartaDestaque(){
