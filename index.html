@@ -1555,8 +1555,19 @@ async function cartaDestaque(d){
   texto("anotoumeugol.com", W / 2, 1574, `600 30px ${SANS}`, "#BDBDBD", "center");
   return await new Promise(res => cv.toBlob(res, "image/png"));
 }
+// popup automático: quando o presidente encerra a rodada, quem abrir a pelada vê a carta 1 vez (por pessoa, por aparelho).
+// Só rodadas encerradas a partir do lançamento, pra ninguém receber rodada antiga como novidade.
+const DESTAQUE_DESDE = Date.parse("2026-12-01T00:00:00-03:00");
+const chaveDestaque = r => `destaqueVisto.${app.user.id}.${r.id}`;
+function destaquePopupDevido(){
+  if (!app.pelada || !app.pelada.cartola_ativo || guiaPendente(app.user)) return false;
+  const d = destaqueRodada();
+  if (!d || !d.rodada.encerrada_em || Date.parse(d.rodada.encerrada_em) < DESTAQUE_DESDE) return false;
+  return !ler(chaveDestaque(d.rodada));
+}
 async function abrirCartaDestaque(){
   const d = destaqueRodada(); if (!d) return;
+  if (app.user) gravar(chaveDestaque(d.rodada), "1");
   state.modal = "destaque"; state.carta = { d, blob: null, url: null };
   renderModal();
   const blob = await cartaDestaque(d);
@@ -1572,7 +1583,8 @@ function corpoDestaque(){
   const celular = podeCompartilharArquivo();
   return `<button class="x" data-act="fecharModal" aria-label="Fechar">×</button>
     <div class="eyebrow">Destaque da rodada ${d ? d.rodada.numero : ""}</div>
-    <div class="h2">${esc(d ? d.apelido : "")} · ${d ? pts(d.pontos) : ""} pontos</div>
+    <div class="h2">${esc(d ? d.apelido : "")} foi o destaque da rodada</div>
+    <p class="note">${d ? pts(d.pontos) : ""} pontos no Cartola da pelada. Compartilha e marca ele!</p>
     ${k.url ? `<img class="carta-img" src="${k.url}" alt="Carta do destaque da rodada: ${esc(d.apelido)}, ${pts(d.pontos)} pontos">` : `<div class="carta-img" role="img" aria-label="Gerando a carta"></div>`}
     ${celular
       ? `<button class="btn block" data-act="compartilharDestaque" style="margin-top:16px" ${k.blob ? "" : "disabled"}>Compartilhar no Instagram</button>
@@ -2442,7 +2454,8 @@ function popupAutomatico(){
       }
     }
   }
-  // lista e votação têm prioridade; o comercial entra quando não tem nada da pelada pendente
+  // lista e votação têm prioridade; depois o destaque da rodada; o comercial entra quando não tem nada da pelada pendente
+  if (destaquePopupDevido()) return abrirCartaDestaque();
   if (popupComercialDevido()) { gravar("popupVisto", String(Date.now())); state.modal = "comercial"; renderModal(); }
 }
 
