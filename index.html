@@ -1460,6 +1460,7 @@ async function cartaDestaque(d){
   const W = 1080, H = 1920, M = 96, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const c = cv.getContext("2d"), SANS = "'Plus Jakarta Sans', system-ui, sans-serif", MONO = "'Geist Mono', ui-monospace, monospace";
+  if (!c.roundRect) c.roundRect = (x, y, w, h) => c.rect(x, y, w, h);   // iOS antigo: cantos retos
   const LIME = "#B5F23D", INK = "#0E0E0E", CINZA = "#BDBDBD";
   c.fillStyle = INK; c.fillRect(0, 0, W, H);
   const brilho = c.createRadialGradient(W - 120, 420, 0, W - 120, 420, 620);
