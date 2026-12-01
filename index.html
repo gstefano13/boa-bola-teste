@@ -422,6 +422,21 @@ button.pill{font:inherit;font-size:12.5px;font-weight:500;border:0;cursor:pointe
 .sheet{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:460px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));overflow:auto;box-shadow:0 20px 50px -20px rgba(0,0,0,.45);animation:sobe .25s ease both}
 .sheet .x{float:right;width:32px;height:32px;border-radius:50%;background:var(--soft);font-size:18px;line-height:1;color:var(--ink-2)}
 .sheet .dois{margin-top:16px}
+/* destaque da rodada (Cartola) */
+.destaque{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.destaque::after{content:"";position:absolute;right:-80px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(181,242,61,.28),transparent 70%);pointer-events:none}
+.destaque .eyebrow{color:var(--lime)}
+.destaque .quem{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:8px;flex-wrap:wrap}
+.destaque .quem b{display:block;font-size:28px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.destaque .quem span{display:block;font-size:13px;color:#BDBDBD;margin-top:4px}
+.destaque .pontos{text-align:right}
+.destaque .pontos b{font-family:'Geist Mono',ui-monospace,monospace;font-size:40px;font-weight:500;color:var(--lime);letter-spacing:-.04em;line-height:1}
+.destaque .scouts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.destaque .scouts span{background:#1F1F1F;border-radius:999px;padding:6px 12px;font-size:13px;color:#E6E6E6}
+.destaque .scouts span b{color:#fff;font-weight:600}
+.destaque .btn{background:var(--lime);color:var(--ink);margin-top:16px}
+.carta-img{display:block;width:100%;max-width:300px;margin:8px auto 0;border-radius:16px;aspect-ratio:9/16;background:#0E0E0E;box-shadow:0 12px 30px -12px rgba(0,0,0,.5)}
+.carta-dica{font-size:12.5px;color:var(--ink-2);text-align:center;margin-top:10px;line-height:1.45}
 .sheet .list{margin-top:8px}
 @media(min-width:700px){.modal{align-items:center}}
 .guia-ico{width:52px;height:52px;border-radius:14px;background:var(--lime);display:grid;place-items:center;margin-bottom:14px}
@@ -1405,6 +1420,122 @@ const subnavCartola = ativo => `<nav class="subnav span2 fade">${[["cartola", ca
   .map(([k, v]) => `<a href="#${k}" class="${k === ativo ? "on" : ""}">${v}</a>`).join("")}</nav>`;
 
 /* ---------- Visão geral do organizador (dev, sem time próprio) ---------- */
+/* ---------- Cartola · destaque da rodada (carta pro Stories) ---------- */
+const POS_CARTA = { ZAG: "Zagueiro", MEI: "Meia", ATA: "Atacante" };
+// rótulo curto de cada scout na carta: [singular, plural]
+const ROTULO_SCOUT = { G: ["Gol", "Gols"], A: ["Assistência", "Assistências"], SG: ["Jogo sem sofrer gol", "Jogos sem sofrer gol"], V: ["Vitória", "Vitórias"],
+  DS: ["Desarme", "Desarmes"], FT: ["Bola na trave", "Bolas na trave"], FD: ["Finalização defendida", "Finalizações defendidas"],
+  FF: ["Finalização pra fora", "Finalizações pra fora"], FS: ["Falta sofrida", "Faltas sofridas"] };
+function destaqueRodada(){
+  const r = ultimaEncerrada(); if (!r) return null;
+  const top = cart().resultados.filter(x => x.rodada_id === r.id && x.jogou).sort((a, b) => Number(b.pontos) - Number(a.pontos))[0];
+  if (!top || Number(top.pontos) <= 0) return null;
+  const m = membroDe(top.atleta_id), custom = (app.pelada && app.pelada.cartola_pontos) || {};
+  const valor = c => { const g = cart().regras.find(x => x.codigo === c); return g ? Number(custom[c] ?? g.pontos) : 0; };
+  const scouts = cart().scouts.filter(s => s.rodada_id === r.id && s.atleta_id === top.atleta_id && s.qtd > 0 && valor(s.codigo) > 0)
+    .map(s => ({ codigo: s.codigo, qtd: s.qtd, contribui: s.qtd * valor(s.codigo),
+      rotulo: (ROTULO_SCOUT[s.codigo] || [null, null])[s.qtd === 1 ? 0 : 1] || (cart().regras.find(x => x.codigo === s.codigo) || {}).nome || s.codigo }))
+    .sort((a, b) => b.contribui - a.contribui);
+  return { rodada: r, id: top.atleta_id, apelido: nomeDe(top.atleta_id), nome: m ? m.jogadores.nome : "", posicao: m ? m.posicao : null,
+    pontos: Number(top.pontos), precoAntes: Number(top.preco_antes), precoDepois: Number(top.preco_depois), scouts };
+}
+function cardDestaque(){
+  const d = destaqueRodada(); if (!d) return "";
+  const sub = [d.nome && d.nome !== d.apelido ? d.nome : "", POS_CARTA[d.posicao] || ""].filter(Boolean).join(" · ");
+  return `
+    <section class="card fade destaque" style="animation-delay:.03s">
+      <div class="eyebrow">Destaque da rodada ${d.rodada.numero}</div>
+      <div class="quem">
+        <div><b>${esc(d.apelido)}</b><span>${esc(sub)}</span></div>
+        <div class="pontos"><b>${pts(d.pontos)}</b><span>pontos</span></div>
+      </div>
+      <div class="scouts">${d.scouts.slice(0, 4).map(s => `<span><b>${s.qtd}</b> ${esc(s.rotulo.toLowerCase())}</span>`).join("")}</div>
+      <button class="btn block" data-act="verDestaque">Ver carta e compartilhar</button>
+    </section>`;
+}
+
+// desenha a carta 1080×1920 (Stories). Conteúdo entre y=250 e y=1580: fora das áreas que o Instagram cobre.
+async function cartaDestaque(d){
+  try { await Promise.all(["700 160px 'Plus Jakarta Sans'", "500 44px 'Plus Jakarta Sans'", "600 40px 'Plus Jakarta Sans'", "700 240px 'Plus Jakarta Sans'"].map(f => document.fonts.load(f))); } catch {}
+  const W = 1080, H = 1920, M = 96, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const c = cv.getContext("2d"), SANS = "'Plus Jakarta Sans', system-ui, sans-serif", MONO = "'Geist Mono', ui-monospace, monospace";
+  const LIME = "#B5F23D", INK = "#0E0E0E", CINZA = "#BDBDBD";
+  c.fillStyle = INK; c.fillRect(0, 0, W, H);
+  const brilho = c.createRadialGradient(W - 120, 420, 0, W - 120, 420, 620);
+  brilho.addColorStop(0, "rgba(181,242,61,.30)"); brilho.addColorStop(1, "rgba(181,242,61,0)");
+  c.fillStyle = brilho; c.fillRect(0, 0, W, H);
+  const texto = (t, x, y, fonte, cor, alinhar = "left") => { c.font = fonte; c.fillStyle = cor; c.textAlign = alinhar; c.textBaseline = "alphabetic"; c.fillText(t, x, y); };
+  const caber = (t, fonte, tam, max) => { let n = tam; do { c.font = fonte.replace("{t}", n); n -= 4; } while (c.measureText(t).width > max && n > 40); return c.font; };
+  // marca
+  c.fillStyle = LIME; c.beginPath(); c.arc(M + 28, 278, 28, 0, Math.PI * 2); c.fill();
+  texto("a", M + 28, 292, `700 40px ${SANS}`, INK, "center");
+  texto("anotou", M + 72, 294, `700 44px ${SANS}`, "#FFFFFF");
+  texto(app.pelada ? app.pelada.nome : "", W - M, 292, `500 32px ${SANS}`, CINZA, "right");
+  // selo
+  const selo = `DESTAQUE DA RODADA ${d.rodada.numero}`;
+  c.font = `700 30px ${SANS}`; const ws = c.measureText(selo).width + 56;
+  c.fillStyle = LIME; c.beginPath(); c.roundRect(M, 400, ws, 64, 32); c.fill();
+  texto(selo, M + 28, 443, `700 30px ${SANS}`, INK);
+  // nome
+  const nomeGrande = d.apelido.toUpperCase();
+  c.font = caber(nomeGrande, `700 {t}px ${SANS}`, 170, W - 2 * M); c.fillStyle = "#FFFFFF"; c.textAlign = "left"; c.fillText(nomeGrande, M, 640);
+  const sub = [d.nome && d.nome !== d.apelido ? d.nome : "", POS_CARTA[d.posicao] || ""].filter(Boolean).join(" · ");
+  texto(sub, M, 712, `500 44px ${SANS}`, CINZA);
+  // pontos
+  texto(pts(d.pontos), M - 8, 948, `700 240px ${SANS}`, LIME);
+  texto("pontos no Cartola da pelada", M, 1032, `600 40px ${SANS}`, "#FFFFFF");
+  // estatísticas: até 4, em grade 2×2
+  const lista = d.scouts.slice(0, 4), cw = (W - 2 * M - 24) / 2, ch = 152;
+  lista.forEach((s, i) => {
+    const x = M + (i % 2) * (cw + 24), y = 1096 + Math.floor(i / 2) * (ch + 24);
+    c.fillStyle = "#1C1C1C"; c.beginPath(); c.roundRect(x, y, cw, ch, 28); c.fill();
+    texto(String(s.qtd), x + 32, y + 80, `700 64px ${SANS}`, "#FFFFFF");
+    c.font = caber(s.rotulo, `500 {t}px ${SANS}`, 32, cw - 64); c.fillStyle = CINZA; c.textAlign = "left"; c.fillText(s.rotulo, x + 32, y + 124);
+  });
+  // valorização
+  const dif = d.precoDepois - d.precoAntes;
+  if (dif) texto(`Valorizou C$ ${cs(Math.abs(dif))}${dif < 0 ? " (caiu)" : ""} · agora vale C$ ${cs(d.precoDepois)}`, M, lista.length > 2 ? 1472 : 1296, `500 32px ${SANS}`, CINZA);
+  texto("anotoumeugol.com", M, 1548, `600 32px ${SANS}`, "#9A9A9A");
+  return await new Promise(res => cv.toBlob(res, "image/png"));
+}
+async function abrirCartaDestaque(){
+  const d = destaqueRodada(); if (!d) return;
+  state.modal = "destaque"; state.carta = { d, blob: null, url: null };
+  renderModal();
+  const blob = await cartaDestaque(d);
+  if (state.modal !== "destaque") return;
+  if (state.carta.url) URL.revokeObjectURL(state.carta.url);
+  state.carta = { d, blob, url: URL.createObjectURL(blob) };
+  renderModal();
+}
+const arquivoCarta = () => new File([state.carta.blob], `anotou-destaque-${(state.carta.d.apelido || "rodada").toLowerCase().replace(/[^a-z0-9]+/gi, "-")}.png`, { type: "image/png" });
+const podeCompartilharArquivo = () => { try { return !!(navigator.canShare && state.carta && state.carta.blob && navigator.canShare({ files: [arquivoCarta()] })); } catch { return false; } };
+function corpoDestaque(){
+  const k = state.carta || {}, d = k.d;
+  const celular = podeCompartilharArquivo();
+  return `<button class="x" data-act="fecharModal" aria-label="Fechar">×</button>
+    <div class="eyebrow">Destaque da rodada ${d ? d.rodada.numero : ""}</div>
+    <div class="h2">${esc(d ? d.apelido : "")} · ${d ? pts(d.pontos) : ""} pontos</div>
+    ${k.url ? `<img class="carta-img" src="${k.url}" alt="Carta do destaque da rodada: ${esc(d.apelido)}, ${pts(d.pontos)} pontos">` : `<div class="carta-img" role="img" aria-label="Gerando a carta"></div>`}
+    ${celular
+      ? `<button class="btn block" data-act="compartilharDestaque" style="margin-top:16px" ${k.blob ? "" : "disabled"}>Compartilhar no Instagram</button>
+         <p class="carta-dica">Na tela que abrir, toque em <b>Instagram</b> e escolha <b>Stories</b>.</p>
+         <button class="btn ghost block" data-act="baixarDestaque" style="margin-top:8px" ${k.blob ? "" : "disabled"}>Baixar imagem</button>`
+      : `<button class="btn block" data-act="baixarDestaque" style="margin-top:16px" ${k.blob ? "" : "disabled"}>Baixar imagem</button>
+         <p class="carta-dica">No celular, este botão vira <b>Compartilhar no Instagram</b> e abre direto as opções de Stories. No computador, baixe e poste pelo celular.</p>`}`;
+}
+async function compartilharDestaque(){
+  if (!state.carta || !state.carta.blob) return;
+  const d = state.carta.d;
+  try { await navigator.share({ files: [arquivoCarta()], title: `Destaque da rodada ${d.rodada.numero}`, text: `${d.apelido} foi o destaque da rodada ${d.rodada.numero} com ${pts(d.pontos)} pontos no Cartola da pelada · anotoumeugol.com` }); }
+  catch (e) { if (e && e.name !== "AbortError") baixarDestaque(); }
+}
+function baixarDestaque(){
+  if (!state.carta || !state.carta.blob) return;
+  const a = document.createElement("a"); a.href = state.carta.url; a.download = arquivoCarta().name; document.body.appendChild(a); a.click(); a.remove();
+}
+
 function renderCartolaGeral(){
   const r = rodadaAberta();
   const tabela = liga();
@@ -1418,6 +1549,7 @@ function renderCartolaGeral(){
       stats: [[encerradas().length, "Rodadas jogadas"], [atletas, "No mercado"], [app.membros.filter(m => !m.posicao).length, "Sem posição"]]
     })}
     ${subnavCartola("cartola")}
+    ${cardDestaque()}
     ${souPresidente() ? cardCartolaAdmin() + cardCartolaScouts() : ""}
     <section class="card fade" style="animation-delay:.08s">
       <div class="eyebrow">Liga ${esc(app.pelada.nome)}</div><div class="h2">Times</div>
@@ -1608,6 +1740,7 @@ function renderCartola(){
       stats: [[ptsUlt === null ? "–" : pts(ptsUlt), "Última rodada"], [pts(total), "Pontos no total"], [pos ? `${pos}º` : "–", "Na liga"]]
     })}
     ${subnavCartola("cartola")}
+    ${cardDestaque()}
     ${!t.escudo || state.editarTime ? cardMontarTime(t) : ""}
     <section class="card fade span2" style="animation-delay:.05s">
       <div class="card-head" style="margin-bottom:10px">
@@ -2297,6 +2430,7 @@ function renderModal(){
   const t = state.modal, j = app.jogo;
   if (t === "guia") { el.innerHTML = `<div class="sheet" data-act="nada" role="dialog" aria-modal="true" aria-label="Como funciona o Anotou">${corpoGuia()}</div>`; return; }
   if (t === "comercial") { el.innerHTML = `<div class="sheet" data-act="nada" role="dialog" aria-modal="true" aria-label="${esc((app.popup || {}).titulo || "Parceiro do Anotou")}">${corpoComercial()}</div>`; return; }
+  if (t === "destaque") { el.innerHTML = `<div class="sheet" data-act="nada" role="dialog" aria-modal="true" aria-label="Carta do destaque da rodada">${corpoDestaque()}</div>`; return; }
   if (t === "timeAmigo") { el.innerHTML = `<div class="sheet" data-act="nada" role="dialog" aria-modal="true">${corpoTimeAmigo()}</div>`; return; }
   if (t === "resumoPos") {
     el.innerHTML = `<div class="sheet" data-act="nada" role="dialog" aria-modal="true">${corpoResumoPos()}</div>`;
@@ -3535,6 +3669,9 @@ const ACOES = {
     renderModal();
   }),
   fecharModal: () => { state.modal = null; renderModal(); route(true); },
+  verDestaque: () => abrirCartaDestaque(),
+  compartilharDestaque: () => compartilharDestaque(),
+  baixarDestaque: () => baixarDestaque(),
   popupLink: () => { const url = urlSegura((app.popup || {}).url); if (url) window.open(url, "_blank", "noopener"); state.modal = null; renderModal(); route(true); },
   verPopup: () => { if (!popupPronto()) return aviso("Salve o popup ligado, com título ou imagem"); state.modal = "comercial"; renderModal(); },
   abrirGuia: () => abrirGuia(),
