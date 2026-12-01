@@ -2485,7 +2485,8 @@ const QTD_TIMES = 4;
 const COLETES = [["Preto", "#0E0E0E"], ["Branco", "#FFFFFF"], ["Verde", "#B5F23D"], ["Azul", "#1D4ED8"], ["Vermelho", "#DC2626"], ["Amarelo", "#FACC15"], ["Roxo", "#7C3AED"], ["Laranja", "#F59E0B"]];
 const nomeTime = n => COLETES[(n - 1) % COLETES.length][0];
 const colete = n => `<span class="colete" style="background:${COLETES[(n - 1) % COLETES.length][1]}"></span>`;
-const subnavPelada = ativo => `<nav class="subnav span2 fade">${[["pelada", "Pelada"], ["times", "Times da noite"]]
+// no modo dev a pelada aberta não tem a barra de baixo do jogador: o Cartola entra aqui
+const subnavPelada = ativo => `<nav class="subnav span2 fade">${[["pelada", "Pelada"], ["times", "Times da noite"], ...(app.modoDev && app.pelada && app.pelada.cartola_ativo ? [["cartola", "Cartola"]] : [])]
   .map(([k, v]) => `<a href="#${k}" class="${k === ativo ? "on" : ""}">${v}</a>`).join("")}</nav>`;
 
 function seletorPosicao(card){
